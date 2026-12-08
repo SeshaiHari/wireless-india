@@ -93,5 +93,11 @@ export const Products: CollectionConfig = {
       ],
     },
     { name: "highlights", label: "Highlight pills", type: "text", hasMany: true },
+    {
+      // Not stored: a sidebar box with links to this product's flyer image.
+      name: "flyer",
+      type: "ui",
+      admin: { position: "sidebar", components: { Field: "/components/admin/FlyerLink#FlyerLink" } },
+    },
   ],
 };

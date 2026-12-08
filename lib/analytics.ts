@@ -8,6 +8,11 @@
 //   category_view   → product_view → add_to_cart → whatsapp_click (kind=order)
 //
 // plus whatsapp_click (kind=chat / contact_form) and call_click for enquiries.
+//
+// Every event is also sent to the Meta Pixel when NEXT_PUBLIC_META_PIXEL_ID is
+// set (see lib/metaPixel.ts), so ads can be measured on leads.
+
+import { trackMeta } from "./metaPixel";
 
 export type AnalyticsEvent =
   | "product_view"
@@ -46,6 +51,11 @@ function clean(data?: EventData): Record<string, string | number | boolean> | un
 /** Record a custom event. Safe to call anywhere; does nothing on the server or when analytics is off. */
 export function track(event: AnalyticsEvent, data?: EventData): void {
   if (typeof window === "undefined") return;
+  trackMeta(event, data);
+  trackUmami(event, data);
+}
+
+function trackUmami(event: AnalyticsEvent, data?: EventData): void {
   if (!process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID) return;
   if (window.umami) {
     try {
@@ -62,6 +72,6 @@ export function track(event: AnalyticsEvent, data?: EventData): void {
 export function flushQueue(): void {
   while (queue.length && window.umami) {
     const [event, data] = queue.shift()!;
-    track(event, data);
+    trackUmami(event, data);
   }
 }

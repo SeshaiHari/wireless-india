@@ -108,6 +108,30 @@ WhatsApp and phone links are caught site-wide by `components/Analytics.tsx`.
 To label a new link, add `data-track="where-it-is"` (and `data-track-kind="order"`
 plus `data-track-value` etc. if it carries an order).
 
+## Meta Pixel (Facebook / Instagram ads)
+
+The same events also go to the Meta Pixel, so Ads Manager can count leads from
+ads and build retargeting audiences. Off until a Pixel ID is set.
+
+1. Meta Events Manager → Connect data → Web → create a dataset (e.g.
+   "wirelessindia.shop") → copy its **Dataset / Pixel ID**.
+2. In the shop's Vercel project, set `NEXT_PUBLIC_META_PIXEL_ID` for the
+   **Production** environment only, then redeploy.
+3. Business settings → Brand safety → Domains: add and verify the shop domain.
+4. Check it with the Meta Pixel Helper extension or Events Manager → Test events.
+
+| Site event | Meta event |
+| --- | --- |
+| page load / route change | `PageView` |
+| `product_view` | `ViewContent` (content_ids = SKU, value in INR) |
+| `add_to_cart` | `AddToCart` |
+| `whatsapp_click` (any kind) | `Lead` (orders carry the cart value) |
+| `call_click` | `Contact` |
+| `category_view` | `CategoryView` (custom) |
+
+Unlike Umami, the Meta Pixel sets cookies and shares visit data with Meta;
+mention it in the site's privacy notice. Mapping lives in `lib/metaPixel.ts`.
+
 ## Changing the content model
 
 Edit a file in `payload/collections` or `payload/globals`, then:

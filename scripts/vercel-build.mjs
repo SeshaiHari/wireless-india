@@ -42,4 +42,14 @@ if (process.env.DATABASE_URL) {
 } else {
   console.log("DATABASE_URL not set — skipping Payload migrations (site will use the seed catalog).");
 }
+// Meta Pixel (dataset "wirelessindia.shop" in Events Manager). The ID is public:
+// it appears in every page's HTML. Only production deploys send events, so
+// preview links don't pollute ad data. NEXT_PUBLIC_META_PIXEL_ID in Vercel
+// overrides this.
+const META_PIXEL_ID = "1193042406922532";
+if (!process.env.NEXT_PUBLIC_META_PIXEL_ID && process.env.VERCEL_ENV === "production") {
+  process.env.NEXT_PUBLIC_META_PIXEL_ID = META_PIXEL_ID;
+}
+console.log(`[wireless-india] Meta Pixel: ${process.env.NEXT_PUBLIC_META_PIXEL_ID ? "on" : "off"}`);
+
 run("npx next build");

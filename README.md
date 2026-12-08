@@ -115,8 +115,9 @@ ads and build retargeting audiences. Off until a Pixel ID is set.
 
 1. Meta Events Manager → Connect data → Web → create a dataset (e.g.
    "wirelessindia.shop") → copy its **Dataset / Pixel ID**.
-2. In the shop's Vercel project, set `NEXT_PUBLIC_META_PIXEL_ID` for the
-   **Production** environment only, then redeploy.
+2. The shop's dataset ID (`1193042406922532`) is set for production builds in
+   `scripts/vercel-build.mjs`. To use a different one, set
+   `NEXT_PUBLIC_META_PIXEL_ID` in Vercel (Production) and redeploy.
 3. Business settings → Brand safety → Domains: add and verify the shop domain.
 4. Check it with the Meta Pixel Helper extension or Events Manager → Test events.
 

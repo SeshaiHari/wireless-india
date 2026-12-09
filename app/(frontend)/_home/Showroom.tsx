@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Category, Product, ShopSettings } from "@/lib/types";
-import { addToCart, cartUnitCount, useCart } from "@/lib/cart";
-import { discountPct, parsePrice } from "@/lib/price";
-import { telHref, waLink } from "@/lib/wa";
+import { addToCart, setCartQty, useCart } from "@/lib/cart";
+import { discountPct, formatINR, parsePrice } from "@/lib/price";
+import { orderLink, telHref, waLink, type OrderLine } from "@/lib/wa";
 import { track } from "@/lib/analytics";
 import styles from "./showroom.module.css";
 
@@ -24,9 +24,6 @@ const STAGES = [
   "#e6e8ee", // steel
 ];
 
-/** How many products get a big tile in the gallery. */
-const BIG_TILES = 4;
-
 export function Showroom({
   shop,
   categories,
@@ -39,23 +36,9 @@ export function Showroom({
   const cart = useCart();
   const [active, setActive] = useState("all");
   const [query, setQuery] = useState("");
-  const [justAdded, setJustAdded] = useState<string | null>(null);
 
   const visibleCats = useMemo(() => categories.filter((c) => c.productCount > 0), [categories]);
   const catById = useMemo(() => new Map(categories.map((c, i) => [c.id, { ...c, stage: STAGES[i % STAGES.length] }])), [categories]);
-
-  // The dearest featured products get the big tiles.
-  const bigIds = useMemo(
-    () =>
-      new Set(
-        products
-          .filter((p) => p.featured)
-          .sort((a, b) => parsePrice(b.price) - parsePrice(a.price))
-          .slice(0, BIG_TILES)
-          .map((p) => p.id),
-      ),
-    [products],
-  );
 
   const q = query.trim().toLowerCase();
   const shown = useMemo(() => {
@@ -66,26 +49,24 @@ export function Showroom({
       }
       return active === "all" || p.categoryId === active;
     });
-    // In "All", each big tile is followed by four small ones, so every
-    // screen mixes one hero product with a block of others.
-    if (active === "all" && !q) {
-      const bigs = list.filter((p) => bigIds.has(p.id));
-      const smalls = list.filter((p) => !bigIds.has(p.id));
-      const out: Product[] = [];
-      bigs.forEach((b, i) => out.push(b, ...smalls.slice(i * 4, i * 4 + 4)));
-      return out.concat(smalls.slice(bigs.length * 4));
-    }
     return list;
-  }, [products, q, active, catById, bigIds]);
+  }, [products, q, active, catById]);
 
-  const bigOrder = new Map(shown.filter((p) => bigIds.has(p.id)).map((p, i) => [p.id, i]));
-  const units = cart ? cartUnitCount(cart) : 0;
+  const qtyById = useMemo(() => new Map((cart ?? []).map((l) => [l.id, l.qty])), [cart]);
+  const lines: OrderLine[] = useMemo(() => {
+    const byId = new Map(products.map((p) => [p.id, p]));
+    return (cart ?? []).flatMap((l) => {
+      const product = byId.get(l.id);
+      return product ? [{ product, qty: l.qty }] : [];
+    });
+  }, [cart, products]);
+  const units = lines.reduce((n, l) => n + l.qty, 0);
+  const allPriced = lines.every((l) => parsePrice(l.product.price) > 0);
+  const total = lines.reduce((s, l) => s + (parsePrice(l.product.price) || 0) * l.qty, 0);
 
   const add = (p: Product) => {
     addToCart(p.id, 1);
     track("add_to_cart", { product: p.name, qty: 1, source: "home_showroom", page: "/" });
-    setJustAdded(p.id);
-    window.setTimeout(() => setJustAdded((id) => (id === p.id ? null : id)), 1400);
   };
 
   const keepAside = (p: Product) =>
@@ -100,7 +81,7 @@ export function Showroom({
   };
 
   return (
-    <div className={`${styles.page} showroom-page`}>
+    <div className={styles.page}>
       <header className={styles.head}>
         <div className={styles.headRow}>
           <Link href="/" className={styles.logo}>
@@ -135,11 +116,11 @@ export function Showroom({
                 ? `${shown.length} ${shown.length === 1 ? "match" : "matches"} for “${query.trim()}”`
                 : `Nothing matches “${query.trim()}”`
               : active === "all"
-                ? `Everything in our Theni shop, ${products.length} products`
+                ? `All ${products.length} products in our Theni shop`
                 : catById.get(active)?.name}
           </h1>
           <p>
-            Pick what you like. Add it to your bag and order on WhatsApp, or ask us to keep it aside and come and see it.
+            Tap Add on what you like, then order everything on WhatsApp in one message. Pay when you collect at the shop.
           </p>
         </div>
 
@@ -152,47 +133,54 @@ export function Showroom({
         <ul className={styles.gallery}>
           {shown.map((p, i) => {
             const cat = catById.get(p.categoryId);
-            const big = active === "all" && !q && bigIds.has(p.id);
-            // alternate big tiles left and right for a zig-zag rhythm
-            const right = big && (bigOrder.get(p.id) ?? 0) % 2 === 1;
             const pct = discountPct(p.price, p.was);
-            const added = justAdded === p.id;
+            const qty = qtyById.get(p.id) ?? 0;
             return (
-              <li key={p.id} className={`${styles.item} ${big ? styles.big : ""} ${right ? styles.right : ""}`} style={{ "--stage": cat?.stage ?? STAGES[0] } as React.CSSProperties}>
+              <li key={p.id} className={styles.item} style={{ "--stage": cat?.stage ?? STAGES[0] } as React.CSSProperties}>
                 <article className={styles.card}>
-                  <div className={styles.cardTop}>
-                    <span>{cat?.name}</span>
-                    <span className={styles.position} aria-hidden="true">
-                      {i + 1} of {shown.length}
-                    </span>
-                  </div>
                   <Link href={`/product/${p.id}`} className={styles.stage} tabIndex={-1} aria-hidden="true">
-                    {p.images[0] && <img src={p.images[0]} alt="" loading={i < 4 ? "eager" : "lazy"} />}
+                    {p.images[0] && <img src={p.images[0]} alt="" loading={i < 12 ? "eager" : "lazy"} />}
+                    {pct && <span className={styles.off}>{pct}% off</span>}
                   </Link>
                   <div className={styles.info}>
-                    <div className={styles.text}>
-                      <h2 className={styles.name}>
-                        <Link href={`/product/${p.id}`}>{p.name}</Link>
-                      </h2>
-                      <p className={styles.price}>
-                        <strong>{p.price}</strong>
-                        {p.was && <s>{p.was}</s>}
-                        {pct && <span className={styles.off}>{pct}% off</span>}
-                      </p>
-                    </div>
+                    <p className={styles.cat}>{cat?.name}</p>
+                    <h2 className={styles.name}>
+                      <Link href={`/product/${p.id}`}>{p.name}</Link>
+                    </h2>
+                    <p className={styles.price}>
+                      <strong>{p.price}</strong>
+                      {p.was && <s>{p.was}</s>}
+                    </p>
                     <div className={styles.actions} data-track="home_showroom">
-                      <button type="button" className={styles.add} onClick={() => add(p)} aria-label={`Add ${p.name} to bag`}>
-                        {added ? "Added" : "Add to bag"}
-                      </button>
+                      {qty === 0 ? (
+                        <button type="button" className={styles.add} onClick={() => add(p)} aria-label={`Add ${p.name} to bag`}>
+                          Add
+                        </button>
+                      ) : (
+                        <div className={styles.qty} role="group" aria-label={`${p.name} in bag`}>
+                          <button type="button" onClick={() => setCartQty(p.id, qty - 1)} aria-label={`One less ${p.name}`}>
+                            −
+                          </button>
+                          <span aria-live="polite">{qty}</span>
+                          <button type="button" onClick={() => add(p)} aria-label={`One more ${p.name}`}>
+                            +
+                          </button>
+                        </div>
+                      )}
                       <a
                         href={keepAside(p)}
                         target="_blank"
                         rel="noopener"
                         className={styles.aside}
+                        aria-label={`Ask the shop to keep ${p.name} aside`}
+                        title="Keep it aside at the shop"
                         data-track-kind="keep_aside"
                         data-track-product={p.name}
                       >
-                        Keep it aside
+                        <svg className={styles.asideIcon} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" />
+                        </svg>
+                        <span className={styles.asideText}>Keep aside</span>
                       </a>
                     </div>
                   </div>
@@ -223,6 +211,28 @@ export function Showroom({
         </div>
       </footer>
 
+      {units > 0 && (
+        <div className={styles.checkout} data-track="home_checkout">
+          <div className={styles.checkoutRow}>
+            <Link href="/cart" className={styles.checkoutSum}>
+              <span>{units === 1 ? "1 item in your bag" : `${units} items in your bag`}</span>
+              <strong>{allPriced ? formatINR(total) : `${formatINR(total)} + to confirm`}</strong>
+            </Link>
+            <a
+              href={orderLink(shop.whatsapp, lines)}
+              target="_blank"
+              rel="noopener"
+              className={styles.checkoutBtn}
+              data-track-kind="order"
+              data-track-items={lines.length}
+              data-track-units={units}
+              data-track-value={allPriced ? total : undefined}
+            >
+              Order on WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

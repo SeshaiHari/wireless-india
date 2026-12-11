@@ -82,7 +82,9 @@ export const getAllProducts = unstable_cache(
       depth: 1,
       sort: "createdAt",
     });
+    // Hidden products, and products in hidden categories, never reach the site.
     const isShown = (p: (typeof docs)[number]) =>
+      p.visible !== false &&
       typeof p.category === "object" && p.category !== null && p.category.visible !== false;
     return docs.filter(isShown).map((p) => ({
       id: p.slug,

@@ -1,0 +1,387 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { formatINR } from "@/lib/price";
+import { Icon } from "@/components/Icon";
+import { saveProduct, setProductVisible } from "./actions";
+import styles from "./manage.module.css";
+
+export interface ManageProduct {
+  id: number;
+  slug: string;
+  name: string;
+  price: number;
+  wasPrice: number | null;
+  categoryId: number;
+  brandId: number | null;
+  tag: string;
+  inStock: boolean;
+  visible: boolean;
+  specs: string;
+  description: string;
+  image: string;
+}
+
+type Option = { id: number; name: string };
+type Filter = "all" | "shown" | "hidden" | "out";
+
+export function ManageApp({
+  products,
+  categories,
+  brands,
+  tags,
+}: {
+  products: ManageProduct[];
+  categories: (Option & { visible: boolean })[];
+  brands: Option[];
+  tags: string[];
+}) {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [cat, setCat] = useState<number | "all">("all");
+  const [editing, setEditing] = useState<ManageProduct | "new" | null>(null);
+  const [toast, setToast] = useState("");
+  const [pendingId, setPendingId] = useState<number | null>(null);
+  const [, startTransition] = useTransition();
+
+  const catName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
+
+  const counts = {
+    all: products.length,
+    shown: products.filter((p) => p.visible).length,
+    hidden: products.filter((p) => !p.visible).length,
+    out: products.filter((p) => !p.inStock).length,
+  };
+
+  const shown = products.filter((p) => {
+    if (filter === "shown" && !p.visible) return false;
+    if (filter === "hidden" && p.visible) return false;
+    if (filter === "out" && p.inStock) return false;
+    if (cat !== "all" && p.categoryId !== cat) return false;
+    const q = query.trim().toLowerCase();
+    return !q || p.name.toLowerCase().includes(q);
+  });
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const toggleVisible = (p: ManageProduct) => {
+    setPendingId(p.id);
+    startTransition(async () => {
+      const res = await setProductVisible(p.id, !p.visible);
+      setPendingId(null);
+      setToast(res.ok ? (p.visible ? `Hidden: ${p.name}` : `Showing: ${p.name}`) : res.error);
+      router.refresh();
+    });
+  };
+
+  return (
+    <>
+      <div className={styles.toolbar}>
+        <div>
+          <h1 className={styles.h1}>Products</h1>
+          <p className={styles.sub}>
+            {counts.shown} on the site, {counts.hidden} hidden, {counts.out} out of stock
+          </p>
+        </div>
+        <button type="button" className={styles.primary} onClick={() => setEditing("new")}>
+          <Icon name="bag" size={16} />
+          Add product
+        </button>
+      </div>
+
+      <div className={styles.filters}>
+        <label className={styles.find}>
+          <Icon name="search" size={16} />
+          <input
+            type="search"
+            placeholder="Find a product"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Find a product by name"
+          />
+        </label>
+        <select value={cat} onChange={(e) => setCat(e.target.value === "all" ? "all" : Number(e.target.value))} aria-label="Category">
+          <option value="all">All categories</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+              {c.visible ? "" : " (hidden)"}
+            </option>
+          ))}
+        </select>
+        <div className={styles.segs} role="group" aria-label="Show">
+          {(
+            [
+              ["all", "All"],
+              ["shown", "On site"],
+              ["hidden", "Hidden"],
+              ["out", "Out of stock"],
+            ] as [Filter, string][]
+          ).map(([v, label]) => (
+            <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}>
+              {label} <span>{counts[v]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {shown.length === 0 ? (
+        <div className={`panel ${styles.notice}`}>
+          <p>{products.length === 0 ? "No products yet. Add your first one." : "No products match. Clear the search or pick another filter."}</p>
+        </div>
+      ) : (
+        <ul className={styles.grid}>
+          {shown.map((p) => (
+            <li key={p.id} className={styles.tile} data-hidden={!p.visible || undefined}>
+              <button type="button" className={styles.photo} onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>
+                {p.image ? <img src={p.image} alt="" loading="lazy" /> : <span className={styles.noPhoto}>No photo</span>}
+                {!p.visible && <span className={styles.state}>Hidden</span>}
+                {p.visible && !p.inStock && <span className={styles.state}>Out of stock</span>}
+                <span className={`sticker ${styles.sticker}`}>
+                  {formatINR(p.price)}
+                  {p.wasPrice ? <s>{formatINR(p.wasPrice)}</s> : null}
+                </span>
+              </button>
+              <div className={styles.meta}>
+                <b>{p.name}</b>
+                <span>{catName.get(p.categoryId) ?? "No category"}</span>
+              </div>
+              <div className={styles.actions}>
+                <button type="button" onClick={() => setEditing(p)}>
+                  Edit
+                </button>
+                <button type="button" onClick={() => toggleVisible(p)} disabled={pendingId === p.id}>
+                  {pendingId === p.id ? "Saving…" : p.visible ? "Hide" : "Show"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {editing && (
+        <ProductEditor
+          key={editing === "new" ? "new" : editing.id}
+          product={editing === "new" ? null : editing}
+          categories={categories}
+          brands={brands}
+          tags={tags}
+          onClose={() => setEditing(null)}
+          onSaved={(name, isNew) => {
+            setEditing(null);
+            setToast(isNew ? `Added: ${name}` : `Saved: ${name}`);
+            router.refresh();
+          }}
+        />
+      )}
+
+      {toast && (
+        <div className={styles.toast} role="status">
+          {toast}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Phone photos are often 3–8 MB. Shrink to 1600px JPEG before upload. */
+async function shrinkPhoto(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || file.type === "image/gif" || file.type === "image/svg+xml") return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && file.size < 1_500_000) return file;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.86));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
+function ProductEditor({
+  product,
+  categories,
+  brands,
+  tags,
+  onClose,
+  onSaved,
+}: {
+  product: ManageProduct | null;
+  categories: Option[];
+  brands: Option[];
+  tags: string[];
+  onClose: () => void;
+  onSaved: (name: string, isNew: boolean) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [preview, setPreview] = useState(product?.image ?? "");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const small = await shrinkPhoto(f);
+    setPhoto(small);
+    setPreview(URL.createObjectURL(small));
+  }
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    fd.delete("photoInput");
+    if (photo) fd.set("photo", photo);
+    if (product) fd.set("id", String(product.id));
+    setBusy(true);
+    setError("");
+    const res = await saveProduct(fd);
+    setBusy(false);
+    if (res.ok) onSaved(String(fd.get("name")), !product);
+    else setError(res.error);
+  }
+
+  return (
+    <dialog ref={dialog} className={styles.dialog} onClose={onClose} aria-labelledby="editor-title">
+      <form onSubmit={onSubmit} className={styles.editor}>
+        <div className={styles.editorHead}>
+          <h2 id="editor-title">{product ? "Edit product" : "Add a product"}</h2>
+          <button type="button" className={styles.close} onClick={() => dialog.current?.close()} aria-label="Close without saving">
+            ×
+          </button>
+        </div>
+
+        <div className={styles.editorBody}>
+          <label className={styles.photoPick}>
+            {preview ? <img src={preview} alt="" /> : <span>Tap to take or choose a photo</span>}
+            <input name="photoInput" type="file" accept="image/*" onChange={pick} />
+            {preview && <em>Change photo</em>}
+          </label>
+
+          <div className={styles.fields}>
+            <label className={styles.field}>
+              <span>Name</span>
+              <input name="name" defaultValue={product?.name} required placeholder="e.g. Zeb Juke Bar 9750 Pro" />
+            </label>
+
+            <div className={styles.two}>
+              <label className={styles.field}>
+                <span>Price (₹)</span>
+                <input name="price" inputMode="numeric" defaultValue={product?.price ?? ""} required placeholder="1499" />
+              </label>
+              <label className={styles.field}>
+                <span>Old price (₹, optional)</span>
+                <input name="wasPrice" inputMode="numeric" defaultValue={product?.wasPrice ?? ""} placeholder="1999" />
+              </label>
+            </div>
+
+            <div className={styles.two}>
+              <label className={styles.field}>
+                <span>Category</span>
+                <select name="category" defaultValue={product?.categoryId ?? ""} required>
+                  <option value="" disabled>
+                    Pick one
+                  </option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={styles.field}>
+                <span>Brand</span>
+                <select name="brand" defaultValue={product?.brandId ?? ""}>
+                  <option value="">No brand</option>
+                  {brands.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <label className={styles.field}>
+              <span>Badge</span>
+              <select name="tag" defaultValue={product?.tag ?? ""}>
+                <option value="">None</option>
+                {tags.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.field}>
+              <span>Short specs (separate with commas)</span>
+              <input name="specs" defaultValue={product?.specs} placeholder="16W, Bluetooth 5.3, 12hr battery" />
+            </label>
+
+            <label className={styles.field}>
+              <span>Description (optional)</span>
+              <textarea name="description" rows={4} defaultValue={product?.description} />
+            </label>
+
+            <div className={styles.checks}>
+              <label>
+                <input type="checkbox" name="inStock" defaultChecked={product?.inStock ?? true} />
+                In stock
+              </label>
+              <label>
+                <input type="checkbox" name="visible" defaultChecked={product?.visible ?? true} />
+                Show on the site
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+
+        <div className={styles.editorFoot}>
+          {product && (
+            <a className={styles.link} href={`/product/${product.slug}`} target="_blank" rel="noopener">
+              View on site
+            </a>
+          )}
+          <button type="button" className={styles.secondary} onClick={() => dialog.current?.close()}>
+            Cancel
+          </button>
+          <button type="submit" className={styles.primary} disabled={busy}>
+            {busy ? "Saving…" : product ? "Save changes" : "Add product"}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

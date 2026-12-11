@@ -10,7 +10,7 @@ import {
 } from "@/lib/catalog";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { CategoryBrowser } from "./CategoryBrowser";
+import { ProductWall } from "@/components/ProductWall";
 import { TrackView } from "@/components/TrackView";
 import styles from "./category.module.css";
 
@@ -62,7 +62,8 @@ export default async function CategoryPage({
         activeCategoryId={category.id}
       />
 
-      <main id="main" className="wrap">
+      <main id="main">
+        <div className="wrap">
         <TrackView
           event="category_view"
           data={{ category: category.name, products: products.length }}
@@ -91,10 +92,13 @@ export default async function CategoryPage({
           </div>
         </div>
 
-        <CategoryBrowser
-          category={category}
+        </div>
+
+        <ProductWall
           products={products}
-          allCategories={categories}
+          categories={categories}
+          whatsapp={shop.whatsapp}
+          showCategoryChips={false}
         />
       </main>
 

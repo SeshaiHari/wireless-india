@@ -825,3 +825,44 @@
     font-size: 40px;
   }
 }
+
+/* ===== Product wall intro ===== */
+.wallIntro {
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-line);
+}
+.wallIntroRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 20px;
+  padding-bottom: 18px;
+}
+.wallIntro h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  max-width: 32ch;
+}
+.wallIntro p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+  max-width: 56ch;
+}
+@media (max-width: 760px) {
+  .wallIntroRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+  .wallIntro p {
+    display: none;
+  }
+}

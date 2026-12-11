@@ -79,6 +79,10 @@
   font-size: 14px;
   color: var(--color-ink-2);
   overflow-x: auto;
+  scrollbar-width: none;
+}
+.navlinksRow::-webkit-scrollbar {
+  display: none;
 }
 .navlinksRow a {
   display: flex;
@@ -153,5 +157,17 @@
   }
   .actions > :global(.btn) {
     display: none;
+  }
+  .logo {
+    font-size: 19px;
+    white-space: nowrap;
+    gap: 8px;
+  }
+  .mark {
+    width: 30px;
+    height: 30px;
+  }
+  .navRow {
+    height: 64px;
   }
 }

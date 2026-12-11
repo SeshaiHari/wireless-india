@@ -87,9 +87,8 @@
   position: absolute;
   bottom: 14px;
   right: 14px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 10.5px;
-  letter-spacing: 0.08em;
   color: var(--color-ink-3);
   background: var(--color-surface);
   padding: 5px 9px;
@@ -99,16 +98,20 @@
 
 /* Info column */
 .info {
-  padding: 8px 0;
+  padding: 28px;
+  align-self: start;
+}
+@media (max-width: 760px) {
+  .info {
+    padding: 20px 16px;
+  }
 }
 .brandRow {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 .brandRow a {
@@ -132,9 +135,9 @@
   box-shadow: 0 0 0 3px rgba(31, 138, 91, 0.18);
 }
 .title {
-  font-family: var(--font-display-alt);
-  font-weight: 400;
-  font-size: clamp(36px, 4.4vw, 52px);
+  font-family: var(--font-sans);
+  font-weight: 750;
+  font-size: clamp(22px, 2.6vw, 32px);
   line-height: 1;
   letter-spacing: -0.02em;
   margin: 14px 0 12px;
@@ -163,7 +166,7 @@
 }
 .priceMain {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   flex-wrap: wrap;
 }
@@ -179,11 +182,10 @@
   text-decoration: line-through;
 }
 .save {
-  background: var(--color-accent);
+  background: var(--color-picked);
   color: #fff;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
-  letter-spacing: 0.08em;
   padding: 4px 8px;
   border-radius: 6px;
   font-weight: 600;
@@ -192,8 +194,7 @@
   font-size: 12.5px;
   color: var(--color-ink-3);
   margin-top: 6px;
-  font-family: var(--font-mono);
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
 }
 .ctas {
   display: flex;
@@ -214,7 +215,7 @@
   font-size: 13px;
   color: var(--color-ink-2);
   background: var(--color-accent-soft);
-  border: 1px solid #f7d3bf;
+  border: 1px solid #f1dd8a;
   padding: 12px 14px;
   border-radius: 12px;
 }
@@ -321,15 +322,15 @@
   gap: 24px;
 }
 .blockHead h2 {
-  font-family: var(--font-display-alt);
-  font-weight: 400;
-  font-size: clamp(32px, 3.6vw, 44px);
+  font-family: var(--font-sans);
+  font-weight: 750;
+  font-size: clamp(20px, 2.2vw, 27px);
   line-height: 1;
   letter-spacing: -0.02em;
   margin: 0;
 }
 .blockHead h2 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--color-accent);
 }
 .blockHeadRight {
@@ -349,9 +350,9 @@
   margin: 0 0 14px;
 }
 .description p:first-of-type::first-letter {
-  font-family: var(--font-display-alt);
-  font-size: 58px;
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-size: 36px;
+  font-weight: 750;
   float: left;
   line-height: 0.85;
   margin: 6px 10px 0 0;
@@ -370,10 +371,8 @@
 .specsHead {
   padding: 16px 22px;
   border-bottom: 1px solid var(--color-line);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--color-ink-3);
   display: flex;
   justify-content: space-between;
@@ -396,9 +395,8 @@
 }
 .specsCard dt {
   color: var(--color-ink-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11.5px;
-  letter-spacing: 0.02em;
 }
 .specsCard dd {
   color: var(--color-ink);
@@ -426,8 +424,7 @@
   width: 380px;
   height: 380px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, var(--color-accent), #b03a10 70%);
-  opacity: 0.6;
+  display: none;
 }
 .promoEye {
   position: relative;
@@ -435,23 +432,21 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
+  font-family: var(--font-sans);
   font-size: 11px;
-  letter-spacing: 0.18em;
-  color: #ffd1bf;
+  color: var(--color-sticker);
 }
 .promo h2 {
   position: relative;
   z-index: 1;
-  font-family: var(--font-display-alt);
-  font-weight: 400;
-  font-size: clamp(32px, 3.6vw, 48px);
+  font-family: var(--font-sans);
+  font-weight: 750;
+  font-size: clamp(20px, 2.2vw, 30px);
   line-height: 1.05;
   margin: 12px 0 14px;
 }
 .promo h2 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--color-accent);
 }
 .promo p {
@@ -484,11 +479,9 @@
   color: #d8d4c9;
 }
 .hoursCard .label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #ffd1bf;
+  color: var(--color-sticker);
   margin-bottom: 14px;
 }
 .hoursGrid {

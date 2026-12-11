@@ -3,20 +3,20 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Category, Product } from "@/lib/types";
-import { addToCart, removeFromCart, setCartQty, useCart } from "@/lib/cart";
+import { useCart } from "@/lib/cart";
 import { formatINR, parsePrice } from "@/lib/price";
 import { orderLink, waLink, type OrderLine } from "@/lib/wa";
-import { track } from "@/lib/analytics";
 import { Icon } from "@/components/Icon";
+import { ProductTile } from "@/components/ProductTile";
 import styles from "./ProductWall.module.css";
+import tileStyles from "./ProductTile.module.css";
 
 type Sort = "shelf" | "low" | "high";
 
 /**
- * Image-first product wall. Every product is a large photo; tapping the photo
- * picks it (adds one to the cart), and the tray at the bottom collects the
- * picks and sends them to the shop as one WhatsApp order. Picks are the cart:
- * they persist in localStorage and show up on /cart as well.
+ * Image-first product wall: every product is a large photo tile with its own
+ * Add to cart button. The tray at the bottom shows what is in the cart and
+ * sends it to the shop as one WhatsApp order.
  */
 export function ProductWall({
   products,
@@ -68,20 +68,6 @@ export function ProductWall({
   const units = lines.reduce((n, l) => n + l.qty, 0);
   const allPriced = lines.every((l) => parsePrice(l.product.price) > 0);
   const total = lines.reduce((s, l) => s + parsePrice(l.product.price) * l.qty, 0);
-
-  const toggle = (p: Product) => {
-    if (qtyById.has(p.id)) {
-      removeFromCart(p.id);
-    } else {
-      addToCart(p.id, 1);
-      track("add_to_cart", {
-        product: p.name,
-        qty: 1,
-        source: "product_wall",
-        page: window.location.pathname,
-      });
-    }
-  };
 
   return (
     <div className={styles.wall}>
@@ -137,7 +123,7 @@ export function ProductWall({
 
       <div className="wrap">
         <p className={styles.hint}>
-          Tap a photo to pick it. Your picks go to us in one WhatsApp message.
+          Add what you need to the cart, then send the whole list to us on WhatsApp.
         </p>
 
         {shown.length === 0 ? (
@@ -151,70 +137,22 @@ export function ProductWall({
             </a>
           </div>
         ) : (
-          <ul className={styles.grid}>
-            {shown.map((p, i) => {
-              const qty = qtyById.get(p.id) ?? 0;
-              const picked = qty > 0;
-              return (
-                <li key={p.id} className={styles.tile} data-picked={picked || undefined}>
-                  <button
-                    type="button"
-                    className={styles.photo}
-                    onClick={() => toggle(p)}
-                    aria-pressed={picked}
-                    aria-label={`${picked ? "Remove" : "Pick"} ${p.name}, ${p.price}`}
-                  >
-                    <img
-                      src={p.images[0]}
-                      alt=""
-                      loading={i < 8 ? "eager" : "lazy"}
-                    />
-                    <span className={styles.tick} aria-hidden="true">
-                      <Icon name="check" size={18} />
-                    </span>
-                    {!p.inStock && <span className={styles.oos}>Out of stock</span>}
-                    {p.tag && p.inStock && <span className={styles.flag}>{p.tag}</span>}
-                    <span className={styles.sticker}>
-                      {p.price}
-                      {p.was && <s>{p.was}</s>}
-                    </span>
-                  </button>
-
-                  <div className={styles.meta}>
-                    <Link href={`/product/${p.id}`} className={styles.name}>
-                      {p.name}
-                    </Link>
-                    <span className={styles.brand}>{p.brand}</span>
-                  </div>
-
-                  {picked && (
-                    <div className={styles.qty} role="group" aria-label={`Quantity of ${p.name}`}>
-                      <button
-                        type="button"
-                        onClick={() => setCartQty(p.id, qty - 1)}
-                        aria-label={qty === 1 ? `Remove ${p.name}` : "One less"}
-                      >
-                        −
-                      </button>
-                      <output aria-live="polite">{qty}</output>
-                      <button
-                        type="button"
-                        onClick={() => setCartQty(p.id, qty + 1)}
-                        aria-label="One more"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
+          <ul className={tileStyles.grid}>
+            {shown.map((p, i) => (
+              <ProductTile
+                key={p.id}
+                product={p}
+                qty={cart === null ? null : (qtyById.get(p.id) ?? 0)}
+                eager={i < 8}
+                source="product_wall"
+              />
+            ))}
           </ul>
         )}
       </div>
 
       {lines.length > 0 && (
-        <aside className={styles.tray} aria-label="Your picks">
+        <aside className={styles.tray} aria-label="Your cart">
           <div className={`wrap ${styles.trayRow}`}>
             <ul className={styles.thumbs}>
               {lines.slice(-6).map(({ product, qty }) => (

@@ -28,7 +28,7 @@ export default async function FavouritesPage() {
           <span>Wishlist</span>
         </div>
         <div className={styles.head}>
-          <h1>Your wishlist.</h1>
+          <h1>Your wishlist</h1>
         </div>
         <FavouritesShelf allProducts={allProducts} browseHref={browseHref(categories)} />
       </main>

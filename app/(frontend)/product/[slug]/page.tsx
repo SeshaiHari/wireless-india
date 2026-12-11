@@ -19,7 +19,7 @@ import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductTileGrid } from "@/components/ProductTile";
 import { ProductGallery } from "./ProductGallery";
 import { ProductBuyBox } from "./ProductBuyBox";
 import styles from "./product.module.css";
@@ -134,7 +134,7 @@ export default async function ProductPage({
             productId={product.id}
           />
 
-          <div className={styles.info}>
+          <div className={`panel ${styles.info}`}>
             <div className={styles.brandRow}>
               <span>{product.brand}</span>
               <span>·</span>
@@ -147,10 +147,7 @@ export default async function ProductPage({
             <h1 className={styles.title}>{product.name}</h1>
 
             <div className={styles.rating}>
-              <span className={styles.stars}>★★★★★</span>
-              <span>4.7</span>
-              <span>·</span>
-              <span>In-store demo available</span>
+              <span>Try it at the counter before you buy</span>
             </div>
 
             {highlights.length > 0 && (
@@ -166,9 +163,11 @@ export default async function ProductPage({
             {/* Price block */}
             <div className={styles.priceBlock}>
               <div className={styles.priceMain}>
-                <span className={styles.now}>{product.price}</span>
-                {product.was && <span className={styles.was}>{product.was}</span>}
-                {pct && <span className={styles.save}>SAVE {pct}%</span>}
+                <span className="sticker lg">
+                  {product.price}
+                  {product.was && <s>{product.was}</s>}
+                </span>
+                {pct && <span className={styles.save}>Save {pct}%</span>}
               </div>
               <div className={styles.tax}>
                 Inclusive of all taxes · GST invoice on request
@@ -240,7 +239,7 @@ export default async function ProductPage({
         <div className="wrap">
           <div className={styles.blockHead}>
             <h2>
-              About this <em>product.</em>
+              About this product
             </h2>
             <div className={styles.blockHeadRight}>
               {category?.blurb}
@@ -285,9 +284,7 @@ export default async function ProductPage({
             <div>
               <span className={styles.promoEye}>Want to hold one first?</span>
               <h2>
-                Come down
-                <br />
-                to the <em>shop.</em>
+                See it at the shop
               </h2>
               <p>
                 We keep stock on the demo bench. Bring the thing you&apos;ve been
@@ -333,22 +330,14 @@ export default async function ProductPage({
         <section className={styles.block}>
           <div className="wrap">
             <div className={styles.blockHead}>
-              <h2>
-                You might
-                <br />
-                <em>also like.</em>
-              </h2>
+              <h2>More from the wall</h2>
               {category && (
                 <Link href={`/category/${category.id}`} className={styles.allLink}>
-                  All {category.name} →
+                  All {category.name}
                 </Link>
               )}
             </div>
-            <div className={styles.related}>
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} variant="compact" />
-              ))}
-            </div>
+            <ProductTileGrid products={related} source="related" />
           </div>
         </section>
       )}

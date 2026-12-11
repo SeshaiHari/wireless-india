@@ -33,7 +33,7 @@ export default async function CategoriesPage() {
           <span>All categories</span>
         </div>
         <div className={styles.head}>
-          <h1>All categories.</h1>
+          <h1>All categories</h1>
           <p>
             Everything we stock, sorted. From a single FET to a full 5.1 sound
             system — pick a shelf and start browsing.

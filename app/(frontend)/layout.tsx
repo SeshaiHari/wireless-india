@@ -14,30 +14,8 @@ const interTight = localFont({
   display: "swap",
 });
 
-const instrumentSerif = localFont({
-  variable: "--font-instrument-serif",
-  src: [
-    { path: "./fonts/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
-  ],
-  display: "swap",
-});
 
-const fraunces = localFont({
-  variable: "--font-fraunces",
-  src: [
-    { path: "./fonts/fraunces-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
-    { path: "./fonts/fraunces-latin-wght-italic.woff2", weight: "100 900", style: "italic" },
-  ],
-  display: "swap",
-});
 
-const jetbrainsMono = localFont({
-  variable: "--font-jetbrains-mono",
-  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
-  weight: "100 800",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://wirelessindia.example"),
@@ -62,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${interTight.variable} ${instrumentSerif.variable} ${fraunces.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${interTight.variable} antialiased`}
     >
       <body>
         <a href="#main" className="skip-link">

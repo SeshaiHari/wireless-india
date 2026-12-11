@@ -112,13 +112,8 @@ export default async function HomePage() {
           <div className={styles.visit}>
             <div className={styles.visitCard}>
               <div>
-                <span className={styles.eyebrow}>
-                  <span className={styles.dot} /> Come say hi
-                </span>
                 <h2>
-                  Visit the
-                  <br />
-                  shop in person.
+                  Visit the shop
                 </h2>
                 <p
                   style={{

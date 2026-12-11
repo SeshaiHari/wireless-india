@@ -79,7 +79,7 @@ export default async function CategoryPage({
         <div className={styles.pagehead}>
           <div className={styles.titleRow}>
             <div>
-              <h1>{category.name}.</h1>
+              <h1>{category.name}</h1>
               <p className={styles.blurb}>{category.blurb}. Test before you buy at the counter.</p>
             </div>
             <div className={styles.meta}>

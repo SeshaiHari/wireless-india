@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { FAVOURITES_EVENT, getFavourites } from "@/lib/favourites";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductTileGrid } from "@/components/ProductTile";
 import styles from "./favourites.module.css";
 
 export function FavouritesShelf({
@@ -43,10 +43,6 @@ export function FavouritesShelf({
   }
 
   return (
-    <div className={styles.grid}>
-      {saved.map((p) => (
-        <ProductCard key={p.id} product={p} variant="withSpecs" />
-      ))}
-    </div>
+    <ProductTileGrid products={saved} source="wishlist" />
   );
 }

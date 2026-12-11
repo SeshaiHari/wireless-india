@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatINR } from "@/lib/price";
 import { Icon } from "@/components/Icon";
@@ -43,19 +43,28 @@ export function ManageApp({
   const [cat, setCat] = useState<number | "all">("all");
   const [editing, setEditing] = useState<ManageProduct | "new" | null>(null);
   const [toast, setToast] = useState("");
-  const [pendingId, setPendingId] = useState<number | null>(null);
   const [, startTransition] = useTransition();
+
+  // Hide / Show flips the tile at once and keeps it flipped while the save
+  // runs; the server's answer (the action revalidates /manage) replaces it.
+  // Without this the button snapped back to its old label until the page
+  // refreshed, which on a slow connection looked like it hadn't worked.
+  const [items, setOptimisticVisible] = useOptimistic(
+    products,
+    (state, change: { id: number; visible: boolean }) =>
+      state.map((p) => (p.id === change.id ? { ...p, visible: change.visible } : p)),
+  );
 
   const catName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
 
   const counts = {
-    all: products.length,
-    shown: products.filter((p) => p.visible).length,
-    hidden: products.filter((p) => !p.visible).length,
-    out: products.filter((p) => !p.inStock).length,
+    all: items.length,
+    shown: items.filter((p) => p.visible).length,
+    hidden: items.filter((p) => !p.visible).length,
+    out: items.filter((p) => !p.inStock).length,
   };
 
-  const shown = products.filter((p) => {
+  const shown = items.filter((p) => {
     if (filter === "shown" && !p.visible) return false;
     if (filter === "hidden" && p.visible) return false;
     if (filter === "out" && p.inStock) return false;
@@ -71,12 +80,16 @@ export function ManageApp({
   }, [toast]);
 
   const toggleVisible = (p: ManageProduct) => {
-    setPendingId(p.id);
+    const visible = !p.visible;
     startTransition(async () => {
-      const res = await setProductVisible(p.id, !p.visible);
-      setPendingId(null);
-      setToast(res.ok ? (p.visible ? `Hidden: ${p.name}` : `Showing: ${p.name}`) : res.error);
-      router.refresh();
+      setOptimisticVisible({ id: p.id, visible });
+      const res = await setProductVisible(p.id, visible);
+      if (res.ok) {
+        setToast(visible ? `Showing on the site: ${p.name}` : `Hidden from the site: ${p.name}`);
+      } else {
+        // The optimistic flip ends with the transition, so the tile goes back.
+        setToast(`Couldn't change ${p.name}. ${res.error}`);
+      }
     });
   };
 
@@ -133,7 +146,7 @@ export function ManageApp({
 
       {shown.length === 0 ? (
         <div className={`panel ${styles.notice}`}>
-          <p>{products.length === 0 ? "No products yet. Add your first one." : "No products match. Clear the search or pick another filter."}</p>
+          <p>{items.length === 0 ? "No products yet. Add your first one." : "No products match. Clear the search or pick another filter."}</p>
         </div>
       ) : (
         <ul className={styles.grid}>
@@ -156,8 +169,12 @@ export function ManageApp({
                 <button type="button" onClick={() => setEditing(p)}>
                   Edit
                 </button>
-                <button type="button" onClick={() => toggleVisible(p)} disabled={pendingId === p.id}>
-                  {pendingId === p.id ? "Saving…" : p.visible ? "Hide" : "Show"}
+                <button
+                  type="button"
+                  onClick={() => toggleVisible(p)}
+                  aria-label={p.visible ? `Hide ${p.name} from the site` : `Show ${p.name} on the site`}
+                >
+                  {p.visible ? "Hide" : "Show"}
                 </button>
               </div>
             </li>

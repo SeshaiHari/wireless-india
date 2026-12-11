@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Category, ShopSettings } from "@/lib/types";
-import { browseHref, isSingleCategory } from "@/lib/catalog";
+import { isSingleCategory } from "@/lib/catalog";
 import { Icon } from "@/components/Icon";
 import { WishlistCount } from "@/components/WishlistCount";
 import { CartCount } from "@/components/CartCount";
@@ -69,41 +69,16 @@ export function SiteHeader({
               <Icon name="bag" />
               <CartCount />
             </Link>
-            {variant === "home" ? (
-              <Link href={browseHref(categories)} className="btn">
-                Shop now
-                <Icon name="arrowRight" size={14} />
-              </Link>
-            ) : (
-              <Link href="/contact" className="btn">
-                Visit shop ↗
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Nav row */}
-      {single ? null : variant === "home" ? (
-        <div className={styles.navlinks}>
-          <div className={`wrap ${styles.navlinksRow}`}>
-            <Link href="/categories">
-              <Icon name="menu" /> All categories
-            </Link>
-            {categories.slice(0, 8).map((c) => (
-              <Link key={c.id} href={`/category/${c.id}`}>
-                {c.name}
-              </Link>
-            ))}
-            <Link href="/categories" className={styles.hot}>
-              ● New arrivals
-            </Link>
-            <Link href="/contact" className={styles.spacer}>
+            <Link href="/contact" className="btn">
               Visit shop
             </Link>
           </div>
         </div>
-      ) : (
+      </header>
+
+      {/* Category row. The home page leaves it out: the product wall right
+          below has its own category filters. */}
+      {single || variant === "home" ? null : (
         <div className={styles.subnav}>
           <div className={`wrap ${styles.subnavRow}`}>
             {categories.map((c) => (

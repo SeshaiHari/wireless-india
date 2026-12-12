@@ -64,14 +64,19 @@ export function ManageApp({
     out: items.filter((p) => !p.inStock).length,
   };
 
-  const shown = items.filter((p) => {
-    if (filter === "shown" && !p.visible) return false;
-    if (filter === "hidden" && p.visible) return false;
-    if (filter === "out" && p.inStock) return false;
-    if (cat !== "all" && p.categoryId !== cat) return false;
-    const q = query.trim().toLowerCase();
-    return !q || p.name.toLowerCase().includes(q);
-  });
+  // Products on the site come first, hidden ones after. Within each group the
+  // order is newest added first (the server's order), so a product only moves
+  // when it is hidden or shown, never when it is edited.
+  const shown = items
+    .filter((p) => {
+      if (filter === "shown" && !p.visible) return false;
+      if (filter === "hidden" && p.visible) return false;
+      if (filter === "out" && p.inStock) return false;
+      if (cat !== "all" && p.categoryId !== cat) return false;
+      const q = query.trim().toLowerCase();
+      return !q || p.name.toLowerCase().includes(q);
+    })
+    .sort((a, b) => Number(b.visible) - Number(a.visible));
 
   useEffect(() => {
     if (!toast) return;

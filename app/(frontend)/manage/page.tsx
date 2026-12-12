@@ -47,7 +47,7 @@ export default async function ManagePage() {
   }
 
   const [products, categories, brands] = await Promise.all([
-    payload.find({ collection: "products", limit: 0, depth: 1, sort: "-updatedAt", user, overrideAccess: false }),
+    payload.find({ collection: "products", limit: 0, depth: 1, sort: "-createdAt", user, overrideAccess: false }),
     payload.find({ collection: "categories", limit: 0, depth: 0, sort: "order", user, overrideAccess: false }),
     payload.find({ collection: "brands", limit: 0, depth: 0, sort: "name", user, overrideAccess: false }),
   ]);

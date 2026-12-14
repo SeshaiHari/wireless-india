@@ -93,5 +93,20 @@ export const Products: CollectionConfig = {
       ],
     },
     { name: "highlights", label: "Highlight pills", type: "text", hasMany: true },
+    {
+      name: "flyerTools",
+      type: "ui",
+      admin: { position: "sidebar", components: { Field: "/components/admin/FlyerPanel#FlyerPanel" } },
+    },
+    {
+      name: "flyer",
+      label: "Flyer image",
+      type: "upload",
+      relationTo: "media",
+      admin: {
+        position: "sidebar",
+        description: "The finished flyer from ChatGPT. Not shown on the website; used for sharing.",
+      },
+    },
   ],
 };

@@ -170,6 +170,10 @@ export interface Product {
       }[]
     | null;
   highlights?: string[] | null;
+  /**
+   * The finished flyer from ChatGPT. Not shown on the website; used for sharing.
+   */
+  flyer?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
 }
@@ -378,6 +382,7 @@ export interface ProductsSelect<T extends boolean = true> {
         id?: T;
       };
   highlights?: T;
+  flyer?: T;
   updatedAt?: T;
   createdAt?: T;
 }

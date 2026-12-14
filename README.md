@@ -183,3 +183,12 @@ design/                    Original Claude Design handoff (reference only)
   WhatsApp message is built in `lib/wa.ts` (`orderMessage`). There's no payment
   or stock reservation: the shop confirms on WhatsApp.
 - Set `NEXT_PUBLIC_SITE_URL` in production for correct sitemap/JSON-LD URLs.
+
+## Product flyers (ChatGPT)
+
+Flyers are made in a free ChatGPT Project that holds the shop's flyer rules.
+In the admin, each product's sidebar has a **Flyer (ChatGPT)** box: copy a
+ready-made prompt (product, category colour, specs to verify, price), download
+the product photo, then upload the finished flyer to **Flyer image** and share
+it to WhatsApp from a phone. Setup and the rules to paste:
+[docs/chatgpt-flyer-project.md](docs/chatgpt-flyer-project.md).

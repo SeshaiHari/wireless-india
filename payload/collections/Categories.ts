@@ -11,6 +11,14 @@ export const Categories: CollectionConfig = {
   fields: [
     { name: "name", type: "text", required: true },
     slugField(),
+    {
+      name: "visible",
+      type: "checkbox",
+      defaultValue: true,
+      // No longer used: visibility is set per product. Kept (hidden) so the
+      // database column stays for older deploys that still read it.
+      admin: { hidden: true },
+    },
     { name: "blurb", type: "text" },
     {
       name: "claimedCount",

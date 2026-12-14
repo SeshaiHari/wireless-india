@@ -235,6 +235,7 @@ export interface Category {
    * Used in the page URL. Leave blank to generate from the name.
    */
   slug: string;
+  visible?: boolean | null;
   blurb?: string | null;
   claimedCount?: number | null;
   heroImage?: (number | null) | Media;
@@ -394,6 +395,7 @@ export interface ProductsSelect<T extends boolean = true> {
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  visible?: T;
   blurb?: T;
   claimedCount?: T;
   heroImage?: T;

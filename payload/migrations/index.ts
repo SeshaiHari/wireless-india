@@ -4,6 +4,7 @@ import * as migration_20261124_143800_numeric_price from './20261124_143800_nume
 import * as migration_20261211_113825_product_visibility from './20261211_113825_product_visibility';
 import * as migration_20261214_113709_product_flyer from './20261214_113709_product_flyer';
 import * as migration_20261214_121133_move_visibility_to_products from './20261214_121133_move_visibility_to_products';
+import * as migration_20261214_122000_restore_category_visible_column from './20261214_122000_restore_category_visible_column';
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20261214_121133_move_visibility_to_products.up,
     down: migration_20261214_121133_move_visibility_to_products.down,
     name: '20261214_121133_move_visibility_to_products'
+  },
+  {
+    up: migration_20261214_122000_restore_category_visible_column.up,
+    down: migration_20261214_122000_restore_category_visible_column.down,
+    name: '20261214_122000_restore_category_visible_column',
   },
 ];

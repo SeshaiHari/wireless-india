@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatINR } from "@/lib/price";
+import { accentFor, buildFlyerPrompt, productTitle } from "@/lib/flyer/prompt";
 import { Icon } from "@/components/Icon";
 import { saveProduct, setProductVisible } from "./actions";
 import styles from "./manage.module.css";
@@ -21,6 +22,13 @@ export interface ManageProduct {
   specs: string;
   description: string;
   image: string;
+  /** Full-size photo URL, for attaching in ChatGPT. */
+  photo: string;
+  brandName: string;
+  categoryName: string;
+  sku: string;
+  specTable: { label: string; value: string }[];
+  highlights: string[];
 }
 
 type Option = { id: number; name: string };
@@ -42,6 +50,7 @@ export function ManageApp({
   const [filter, setFilter] = useState<Filter>("all");
   const [cat, setCat] = useState<number | "all">("all");
   const [editing, setEditing] = useState<ManageProduct | "new" | null>(null);
+  const [flyerFor, setFlyerFor] = useState<ManageProduct | null>(null);
   const [toast, setToast] = useState("");
   const [, startTransition] = useTransition();
 
@@ -173,6 +182,9 @@ export function ManageApp({
                 <button type="button" onClick={() => setEditing(p)}>
                   Edit
                 </button>
+                <button type="button" onClick={() => setFlyerFor(p)} aria-label={`Flyer prompt for ${p.name}`}>
+                  Flyer
+                </button>
                 <button
                   type="button"
                   onClick={() => toggleVisible(p)}
@@ -202,12 +214,127 @@ export function ManageApp({
         />
       )}
 
+      {flyerFor && <FlyerDialog key={flyerFor.id} product={flyerFor} onClose={() => setFlyerFor(null)} />}
+
       {toast && (
         <div className={styles.toast} role="status">
           {toast}
         </div>
       )}
     </>
+  );
+}
+
+/** The /flyers steps for one product: copy the ChatGPT prompt, save the
+ *  photo, open ChatGPT. The finished flyer is uploaded in /admin. */
+function FlyerDialog({ product: p, onClose }: { product: ManageProduct; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [includePrice, setIncludePrice] = useState(p.price > 0);
+  const [notes, setNotes] = useState("");
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+
+  const accent = accentFor(p.categoryName);
+  const prompt = buildFlyerPrompt({
+    name: p.name,
+    brand: p.brandName,
+    category: p.categoryName,
+    sku: p.sku,
+    price: p.price,
+    wasPrice: p.wasPrice,
+    includePrice,
+    specs: p.specs.split(",").map((s) => s.trim()).filter(Boolean),
+    specTable: p.specTable,
+    highlights: p.highlights,
+    description: p.description,
+    notes,
+  });
+
+  const flash = (msg: string) => {
+    setStatus(msg);
+    setTimeout(() => setStatus(""), 3500);
+  };
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      flash("Prompt copied. Paste it in ChatGPT.");
+    } catch {
+      flash("Couldn't copy. Open “See the prompt” and copy it from there.");
+    }
+  }
+
+  async function savePhoto() {
+    const url = p.photo || p.image;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${p.slug}.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    } catch {
+      window.open(url, "_blank");
+    }
+  }
+
+  return (
+    <dialog ref={dialog} className={styles.dialog} onClose={onClose} aria-labelledby="flyer-title">
+      <div className={styles.editor}>
+        <div className={styles.editorHead}>
+          <h2 id="flyer-title">Flyer: {productTitle(p.brandName, p.name)}</h2>
+          <button type="button" className={styles.close} onClick={() => dialog.current?.close()} aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div className={styles.flyerBody}>
+          {accent && (
+            <p className={styles.accent}>
+              <span style={{ background: accent.hex }} />
+              {accent.group} colour · {accent.colour}
+            </p>
+          )}
+          {p.price > 0 && (
+            <label className={styles.flyerCheck}>
+              <input type="checkbox" checked={includePrice} onChange={(e) => setIncludePrice(e.target.checked)} />
+              Show price on the flyer
+            </label>
+          )}
+          <label className={styles.field}>
+            <span>Extra notes (optional)</span>
+            <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. mention 1 year warranty" />
+          </label>
+          <button type="button" className={styles.primary} onClick={copy}>
+            Copy ChatGPT prompt
+          </button>
+          <button type="button" className={styles.secondary} onClick={savePhoto} disabled={!p.photo && !p.image}>
+            Save product photo
+          </button>
+          <a className={styles.secondary} href="https://chatgpt.com/" target="_blank" rel="noreferrer">
+            Open ChatGPT
+          </a>
+          {status && (
+            <p className={styles.flyerStatus} role="status">
+              {status}
+            </p>
+          )}
+          <p className={styles.small}>
+            In the Wireless India Flyers project, start a new chat, paste the prompt and attach the photo. Upload the finished
+            flyer in Full admin → product → Flyer image.
+          </p>
+          <details>
+            <summary className={styles.small}>See the prompt</summary>
+            <textarea readOnly className={styles.flyerPrompt} value={prompt} rows={12} />
+          </details>
+        </div>
+      </div>
+    </dialog>
   );
 }
 

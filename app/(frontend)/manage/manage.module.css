@@ -312,7 +312,7 @@
 }
 .actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   border-top: 1px solid var(--color-line-2);
 }
 .actions button {
@@ -557,4 +557,49 @@
   .editorFoot .primary {
     flex: 1;
   }
+}
+
+/* ---- Flyer dialog --------------------------------------------------------- */
+.flyerBody {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  overflow-y: auto;
+}
+.flyerBody .primary,
+.flyerBody .secondary {
+  width: 100%;
+}
+.accent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.accent span {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.flyerCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.flyerStatus {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-picked, #0f7a4a);
+}
+.flyerPrompt {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  font-size: 13px;
 }

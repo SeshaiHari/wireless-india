@@ -165,6 +165,15 @@ export function ManageApp({
         <ul className={styles.grid}>
           {shown.map((p) => (
             <li key={p.id} className={styles.tile} data-hidden={!p.visible || undefined}>
+              <button
+                type="button"
+                className={styles.flyerFab}
+                onClick={() => setFlyerFor(p)}
+                aria-label={`Flyer prompt for ${p.name}`}
+                title="Make a flyer"
+              >
+                <FlyerIcon />
+              </button>
               <button type="button" className={styles.photo} onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>
                 {p.image ? <img src={p.image} alt="" loading="lazy" /> : <span className={styles.noPhoto}>No photo</span>}
                 {!p.visible && <span className={styles.state}>Hidden</span>}
@@ -181,9 +190,6 @@ export function ManageApp({
               <div className={styles.actions}>
                 <button type="button" onClick={() => setEditing(p)}>
                   Edit
-                </button>
-                <button type="button" onClick={() => setFlyerFor(p)} aria-label={`Flyer prompt for ${p.name}`}>
-                  Flyer
                 </button>
                 <button
                   type="button"
@@ -222,6 +228,17 @@ export function ManageApp({
         </div>
       )}
     </>
+  );
+}
+
+/** Picture with a sparkle: "make a flyer image". */
+function FlyerIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8" />
+      <path d="m3 17 5-5 4 4 2-2 7 7" />
+      <path d="M18 2v6M15 5h6" />
+    </svg>
   );
 }
 

@@ -231,6 +231,23 @@ export function ManageApp({
   );
 }
 
+function CopyIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />
+    </svg>
+  );
+}
+
 /** Picture with a sparkle: "make a flyer image". */
 function FlyerIcon() {
   return (
@@ -246,7 +263,7 @@ function FlyerIcon() {
  *  photo, open ChatGPT. The finished flyer is uploaded in /admin. */
 function FlyerDialog({ product: p, onClose }: { product: ManageProduct; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [includePrice, setIncludePrice] = useState(p.price > 0);
+  const [includePrice, setIncludePrice] = useState(false);
   const [notes, setNotes] = useState("");
   const [status, setStatus] = useState("");
 
@@ -311,6 +328,12 @@ function FlyerDialog({ product: p, onClose }: { product: ManageProduct; onClose:
           </button>
         </div>
         <div className={styles.flyerBody}>
+          <div className={styles.flyerPhoto}>
+            {p.image || p.photo ? <img src={p.image || p.photo} alt="" /> : <span className={styles.noPhoto}>No photo</span>}
+            <button type="button" className={styles.secondary} onClick={savePhoto} disabled={!p.photo && !p.image}>
+              <DownloadIcon /> Download photo
+            </button>
+          </div>
           {accent && (
             <p className={styles.accent}>
               <span style={{ background: accent.hex }} />
@@ -327,22 +350,27 @@ function FlyerDialog({ product: p, onClose }: { product: ManageProduct; onClose:
             <span>Extra notes (optional)</span>
             <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. mention 1 year warranty" />
           </label>
-          <button type="button" className={styles.primary} onClick={copy}>
-            Copy ChatGPT prompt
-          </button>
-          <button type="button" className={styles.secondary} onClick={savePhoto} disabled={!p.photo && !p.image}>
-            Save product photo
-          </button>
-          <a className={styles.secondary} href="https://chatgpt.com/" target="_blank" rel="noreferrer">
-            Open ChatGPT
-          </a>
+          <div className={styles.flyerSteps}>
+            <div className={styles.flyerStep}>
+              <span className={styles.stepNo}>1</span>
+              <button type="button" className={styles.primary} onClick={copy}>
+                <CopyIcon /> Copy prompt
+              </button>
+            </div>
+            <div className={styles.flyerStep}>
+              <span className={styles.stepNo}>2</span>
+              <a className={styles.chatgpt} href="https://chatgpt.com/" target="_blank" rel="noreferrer">
+                Open ChatGPT <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
           {status && (
             <p className={styles.flyerStatus} role="status">
               {status}
             </p>
           )}
           <p className={styles.small}>
-            In the Wireless India Flyers project, start a new chat, paste the prompt and attach the photo. Upload the finished
+            In ChatGPT, open the Wireless India Flyers project, start a new chat, paste the prompt and attach the downloaded photo. Upload the finished
             flyer in Full admin → product → Flyer image.
           </p>
           <details>

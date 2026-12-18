@@ -621,3 +621,62 @@
 .flyerFab:hover {
   filter: brightness(0.95);
 }
+.flyerPhoto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.flyerPhoto img,
+.flyerPhoto .noPhoto {
+  width: 112px;
+  height: 112px;
+  flex: none;
+  object-fit: contain;
+  padding: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.flyerBody .flyerPhoto .secondary {
+  width: auto;
+  flex: 1;
+}
+.flyerSteps {
+  display: grid;
+  gap: 10px;
+}
+.flyerStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flyerStep > :last-child {
+  flex: 1;
+}
+.stepNo {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-line-2);
+  font-size: 14px;
+  font-weight: 750;
+}
+.chatgpt {
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #10a37f;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.chatgpt:hover {
+  filter: brightness(0.95);
+}

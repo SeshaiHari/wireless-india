@@ -518,6 +518,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface ShopSetting {
   id: number;
+  /**
+   * Which look the website uses. Switch any time: the site changes as soon as you save. Products, prices and settings are the same in both.
+   */
+  siteDesign: 'pegboard' | 'classic';
   name: string;
   tagline?: string | null;
   /**
@@ -551,6 +555,7 @@ export interface ShopSetting {
  * via the `definition` "shop-settings_select".
  */
 export interface ShopSettingsSelect<T extends boolean = true> {
+  siteDesign?: T;
   name?: T;
   tagline?: T;
   phone?: T;

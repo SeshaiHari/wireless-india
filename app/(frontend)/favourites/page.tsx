@@ -5,12 +5,17 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FavouritesShelf } from "./FavouritesShelf";
 import styles from "./favourites.module.css";
+import { getSiteDesign } from "@/lib/design";
+import { ClassicFavouritesPage } from "../_classic/favourites/FavouritesPage";
 
 export const metadata: Metadata = {
   title: "Wishlist",
 };
 
 export default async function FavouritesPage() {
+  // Old design, kept for switching back: Shop settings → Website design.
+  if ((await getSiteDesign()) === "classic") return <ClassicFavouritesPage />;
+
   const [allProducts, categories, shop] = await Promise.all([
     getAllProducts(),
     getCategories(),
@@ -28,7 +33,7 @@ export default async function FavouritesPage() {
           <span>Wishlist</span>
         </div>
         <div className={styles.head}>
-          <h1>Your wishlist.</h1>
+          <h1>Your wishlist</h1>
         </div>
         <FavouritesShelf allProducts={allProducts} browseHref={browseHref(categories)} />
       </main>

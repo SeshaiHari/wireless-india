@@ -11,6 +11,10 @@ export type ProductTag =
   | "Office pick"
   | null;
 
+/** "pegboard" is the current image-first look; "classic" is the original
+ *  design, kept so the shop can switch back at any time. */
+export type SiteDesign = "pegboard" | "classic";
+
 export interface ShopSettings {
   name: string;
   tagline: string;
@@ -28,6 +32,8 @@ export interface ShopSettings {
   heroStats: { value: string; label: string }[];
   /** Optional shop-front photo URL (uploaded in admin). Empty when not set. */
   shopfrontPhotoUrl?: string;
+  /** Which look the public site uses. Switched in the admin (Shop settings). */
+  siteDesign: SiteDesign;
 }
 
 /** A category as stored in the CMS / seed, before product counts are added. */

@@ -8,6 +8,21 @@ export const ShopSettings: GlobalConfig = {
   access: { read: () => true },
   hooks: { afterChange: [() => revalidateCatalog()] },
   fields: [
+    {
+      name: "siteDesign",
+      label: "Website design",
+      type: "select",
+      required: true,
+      defaultValue: "pegboard",
+      options: [
+        { label: "New design (pegboard product wall)", value: "pegboard" },
+        { label: "Old design (classic)", value: "classic" },
+      ],
+      admin: {
+        description:
+          "Which look the website uses. Switch any time: the site changes as soon as you save. Products, prices and settings are the same in both.",
+      },
+    },
     { name: "name", label: "Shop name", type: "text", required: true },
     { name: "tagline", type: "text" },
     {

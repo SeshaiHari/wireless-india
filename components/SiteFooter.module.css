@@ -12,10 +12,8 @@
 .footer h2 {
   color: #fff;
   font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   margin: 0 0 16px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
 }
 .footer ul {
   list-style: none;
@@ -34,6 +32,7 @@
   gap: 10px;
   font-weight: 800;
   font-size: 22px;
+  white-space: nowrap;
   letter-spacing: -0.02em;
   color: #fff;
 }

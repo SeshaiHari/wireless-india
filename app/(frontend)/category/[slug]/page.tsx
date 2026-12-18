@@ -10,9 +10,11 @@ import {
 } from "@/lib/catalog";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { CategoryBrowser } from "./CategoryBrowser";
+import { ProductWall } from "@/components/ProductWall";
 import { TrackView } from "@/components/TrackView";
 import styles from "./category.module.css";
+import { getSiteDesign } from "@/lib/design";
+import { ClassicCategoryPage } from "../../_classic/category/CategoryPage";
 
 export async function generateStaticParams() {
   const categories = await getCategories();
@@ -38,6 +40,9 @@ export default async function CategoryPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  // Old design, kept for switching back: Shop settings → Website design.
+  if ((await getSiteDesign()) === "classic") return <ClassicCategoryPage params={params} />;
+
   const { slug } = await params;
   const [category, categories, products, shop] = await Promise.all([
     getCategory(slug),
@@ -62,7 +67,8 @@ export default async function CategoryPage({
         activeCategoryId={category.id}
       />
 
-      <main id="main" className="wrap">
+      <main id="main">
+        <div className="wrap">
         <TrackView
           event="category_view"
           data={{ category: category.name, products: products.length }}
@@ -78,7 +84,7 @@ export default async function CategoryPage({
         <div className={styles.pagehead}>
           <div className={styles.titleRow}>
             <div>
-              <h1>{category.name}.</h1>
+              <h1>{category.name}</h1>
               <p className={styles.blurb}>{category.blurb}. Test before you buy at the counter.</p>
             </div>
             <div className={styles.meta}>
@@ -91,10 +97,13 @@ export default async function CategoryPage({
           </div>
         </div>
 
-        <CategoryBrowser
-          category={category}
+        </div>
+
+        <ProductWall
           products={products}
-          allCategories={categories}
+          categories={categories}
+          whatsapp={shop.whatsapp}
+          showCategoryChips={false}
         />
       </main>
 

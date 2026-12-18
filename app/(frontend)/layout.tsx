@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./_classic/classic.css";
+import { getSiteDesign } from "@/lib/design";
 import { Analytics } from "@/components/Analytics";
 
 // Fonts are self-hosted from app/fonts (OFL-licensed files from Fontsource)
@@ -14,6 +16,8 @@ const interTight = localFont({
   display: "swap",
 });
 
+// The old design's display, serif and mono fonts. Not preloaded: the new
+// design never uses them, so browsers only fetch them in the old design.
 const instrumentSerif = localFont({
   variable: "--font-instrument-serif",
   src: [
@@ -21,6 +25,7 @@ const instrumentSerif = localFont({
     { path: "./fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
   ],
   display: "swap",
+  preload: false,
 });
 
 const fraunces = localFont({
@@ -30,6 +35,7 @@ const fraunces = localFont({
     { path: "./fonts/fraunces-latin-wght-italic.woff2", weight: "100 900", style: "italic" },
   ],
   display: "swap",
+  preload: false,
 });
 
 const jetbrainsMono = localFont({
@@ -37,6 +43,7 @@ const jetbrainsMono = localFont({
   src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
   weight: "100 800",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -56,12 +63,14 @@ export const metadata: Metadata = {
   icons: { icon: "/logo.svg" },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const design = await getSiteDesign();
   return (
     <html
       lang="en"
+      data-design={design}
       className={`${interTight.variable} ${instrumentSerif.variable} ${fraunces.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <body>

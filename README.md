@@ -202,3 +202,19 @@ open ChatGPT.
 Each product has **Visible on site** (admin sidebar, or Hide / Show on the
 phone-friendly **/manage** page, which uses the admin login). A category with no
 shown products drops off the site by itself.
+
+## Switching between the new and old design
+
+The site has two looks: the new **pegboard** product wall (the default) and
+the original **classic** design. Switch in the admin under **Shop settings →
+Website design** and save; the site changes straight away. Products, prices
+and settings are shared by both.
+
+- New design: the normal route files in `app/(frontend)` and `components/`.
+- Old design: kept as-is in `app/(frontend)/_classic/` (pages, their CSS and
+  the header, footer, search, product and category cards it used), plus
+  `_classic/classic.css`, which restores the old colours and fonts when
+  `<html data-design="classic">`.
+- `lib/design.ts` reads the setting. Each route file renders its `Classic…`
+  page when the old design is picked. Setting the `SITE_DESIGN` env var
+  (`pegboard` or `classic`) overrides the admin, e.g. for local testing.

@@ -4,7 +4,7 @@ import { discountPct, parsePrice } from "@/lib/price";
 import { orderLink, waLink } from "@/lib/wa";
 import { Icon } from "@/components/Icon";
 import { AddToCartButton } from "@/components/AddToCartButton";
-import styles from "./page.module.css";
+import styles from "./home.module.css";
 
 /**
  * Home hero for single-category mode: a large banner for the one visible

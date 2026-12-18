@@ -32,6 +32,7 @@ export const getShopSettings = unstable_cache(
       marqueeLines: doc?.marqueeLines ?? [],
       heroStats: (doc?.heroStats ?? []).map((s) => ({ value: s.value ?? "", label: s.label ?? "" })),
       shopfrontPhotoUrl: mediaUrl(doc?.shopfrontPhoto),
+      siteDesign: doc?.siteDesign === "classic" ? "classic" : "pegboard",
     };
   },
   ["payload:shop-settings"],

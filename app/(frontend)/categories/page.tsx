@@ -6,6 +6,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CategoryCard } from "@/components/CategoryCard";
 import styles from "./categories.module.css";
+import { getSiteDesign } from "@/lib/design";
+import { ClassicCategoriesPage } from "../_classic/categories/CategoriesPage";
 
 export const metadata: Metadata = {
   title: "All categories",
@@ -14,6 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
+  // Old design, kept for switching back: Shop settings → Website design.
+  if ((await getSiteDesign()) === "classic") return <ClassicCategoriesPage />;
+
   const [categories, shop] = await Promise.all([
     getCategories(),
     getShopSettings(),
@@ -33,7 +38,7 @@ export default async function CategoriesPage() {
           <span>All categories</span>
         </div>
         <div className={styles.head}>
-          <h1>All categories.</h1>
+          <h1>All categories</h1>
           <p>
             Everything we stock, sorted. From a single FET to a full 5.1 sound
             system — pick a shelf and start browsing.

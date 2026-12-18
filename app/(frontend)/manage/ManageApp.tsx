@@ -330,9 +330,11 @@ function FlyerDialog({ product: p, onClose }: { product: ManageProduct; onClose:
         <div className={styles.flyerBody}>
           <div className={styles.flyerPhoto}>
             {p.image || p.photo ? <img src={p.image || p.photo} alt="" /> : <span className={styles.noPhoto}>No photo</span>}
-            <button type="button" className={styles.secondary} onClick={savePhoto} disabled={!p.photo && !p.image}>
-              <DownloadIcon /> Download photo
-            </button>
+            {(p.photo || p.image) && (
+              <button type="button" className={styles.photoDownload} onClick={savePhoto}>
+                <DownloadIcon /> Download
+              </button>
+            )}
           </div>
           {accent && (
             <p className={styles.accent}>

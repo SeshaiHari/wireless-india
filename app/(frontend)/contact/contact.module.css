@@ -4,10 +4,8 @@
   text-align: center;
 }
 .eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
   color: var(--color-ink-3);
   display: inline-flex;
   align-items: center;
@@ -21,15 +19,15 @@
   background: var(--color-ink-3);
 }
 .title {
-  font-family: var(--font-display-alt);
-  font-weight: 400;
-  font-size: clamp(56px, 8vw, 120px);
+  font-family: var(--font-sans);
+  font-weight: 750;
+  font-size: clamp(35px, 4.8vw, 74px);
   line-height: 0.95;
   letter-spacing: -0.025em;
   margin: 18px 0 12px;
 }
 .title em {
-  font-style: italic;
+  font-style: normal;
   color: var(--color-accent);
 }
 .hero p {
@@ -79,16 +77,14 @@
   color: var(--color-ok);
 }
 .qcard .label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 .qcard .val {
-  font-family: var(--font-display-alt);
+  font-family: var(--font-sans);
   font-size: 22px;
-  font-weight: 400;
+  font-weight: 750;
   margin-top: 4px;
   line-height: 1.2;
 }
@@ -115,9 +111,9 @@
   padding: 36px 32px;
 }
 .visitCard h2 {
-  font-family: var(--font-display-alt);
-  font-weight: 400;
-  font-size: 48px;
+  font-family: var(--font-sans);
+  font-weight: 750;
+  font-size: 30px;
   line-height: 1;
   margin: 8px 0 22px;
   letter-spacing: -0.02em;
@@ -130,10 +126,8 @@
   font-size: 14.5px;
 }
 .visitCard dt {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--color-ink-3);
   padding-top: 4px;
 }
@@ -167,11 +161,9 @@
 }
 .hoursTable .r.today .day::after {
   content: "  · today";
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
-  letter-spacing: 0.08em;
   color: var(--color-ok);
-  text-transform: uppercase;
   margin-left: 4px;
 }
 .hoursTable .r.closed .time {
@@ -216,22 +208,21 @@
   width: 420px;
   height: 420px;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, var(--color-accent), #b03a10 70%);
-  opacity: 0.5;
+  display: none;
 }
 .enquireInfo {
   position: relative;
   z-index: 2;
 }
 .enquireCard h2 {
-  font-family: var(--font-display-alt);
-  font-weight: 400;
-  font-size: 56px;
+  font-family: var(--font-sans);
+  font-weight: 750;
+  font-size: 35px;
   line-height: 1;
   margin: 12px 0 14px;
 }
 .enquireCard h2 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--color-accent);
 }
 .enquireCard p {
@@ -257,8 +248,8 @@
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  background: rgba(255, 91, 31, 0.15);
-  color: var(--color-accent);
+  background: var(--color-sticker);
+  color: var(--color-ink);
   display: grid;
   place-items: center;
   flex: none;
@@ -277,10 +268,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: #a09c93;
   margin-bottom: 14px;
 }
@@ -344,9 +333,9 @@
   gap: 56px;
 }
 .faqGrid h2 {
-  font-family: var(--font-display-alt);
-  font-weight: 400;
-  font-size: 48px;
+  font-family: var(--font-sans);
+  font-weight: 750;
+  font-size: 30px;
   line-height: 1;
   margin: 8px 0 14px;
   letter-spacing: -0.02em;

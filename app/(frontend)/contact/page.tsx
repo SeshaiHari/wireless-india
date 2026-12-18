@@ -8,6 +8,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ContactForm } from "./ContactForm";
 import styles from "./contact.module.css";
+import { getSiteDesign } from "@/lib/design";
+import { ClassicContactPage } from "../_classic/contact/ContactPage";
 
 export const metadata: Metadata = {
   title: "Visit us",
@@ -54,6 +56,9 @@ const FAQS = [
 ];
 
 export default async function ContactPage() {
+  // Old design, kept for switching back: Shop settings → Website design.
+  if ((await getSiteDesign()) === "classic") return <ClassicContactPage />;
+
   const [categories, shop] = await Promise.all([
     getCategories(),
     getShopSettings(),
@@ -73,11 +78,8 @@ export default async function ContactPage() {
       {/* Hero */}
       <section className={styles.hero}>
         <div className="wrap">
-          <span className={styles.eyebrow}>Come say hi</span>
           <h1 className={styles.title}>
-            Visit the
-            <br />
-            <em>shop in person.</em>
+            Visit the shop in Theni
           </h1>
           <p>
             There&apos;s no replacement for actually hearing a soundbar in a
@@ -137,7 +139,7 @@ export default async function ContactPage() {
           <div className={styles.grid2}>
             <div className={styles.visitCard}>
               <span className={styles.eyebrow}>The shop</span>
-              <h2>Find us.</h2>
+              <h2>Find us</h2>
               <dl>
                 <dt>Address</dt>
                 <dd>{shop.address}</dd>
@@ -196,12 +198,11 @@ export default async function ContactPage() {
         <div className="wrap">
           <div className={styles.enquireCard}>
             <div className={styles.enquireInfo}>
-              <span className={styles.eyebrow} style={{ color: "#ffd1bf" }}>
+              <span className={styles.eyebrow} style={{ color: "var(--color-sticker)" }}>
                 Bulk or office buyer?
               </span>
               <h2>
-                Request a<br />
-                <em>quote.</em>
+                Request a quote
               </h2>
               <p>
                 Outfitting a few desks or a whole floor — tell us what you need

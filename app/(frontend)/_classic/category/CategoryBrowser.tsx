@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Category, Product } from "@/lib/types";
 import { parsePrice } from "@/lib/price";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductCard } from "../components/ProductCard";
 import styles from "./category.module.css";
 
 export function CategoryBrowser({

@@ -1,0 +1,300 @@
+/* Image-first product wall: filter bar, tile grid and the cart tray.
+   The pegboard background comes from body (globals.css). */
+
+.wall {
+  --ink: var(--color-ink);
+  --ink-soft: var(--color-ink-3);
+  --sticker: var(--color-sticker);
+  padding-bottom: 120px;
+  min-height: 60vh;
+}
+
+/* ---- Filter bar ---------------------------------------------------------- */
+.bar {
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-line);
+}
+/* On wide screens the filters fit in one or two lines, so they stick under
+   the header and stay in reach on a long wall. */
+@media (min-width: 1100px) {
+  .bar {
+    position: sticky;
+    top: 77px;
+    z-index: 40;
+  }
+}
+.barRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.chip span {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.chip:hover {
+  border-color: var(--ink);
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.chip[aria-pressed="true"] span {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+.find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--ink-soft);
+}
+.find input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  width: 150px;
+  color: var(--ink);
+}
+.find:focus-within {
+  outline: 2px solid var(--color-accent-2);
+  outline-offset: 2px;
+}
+.sort {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.hint {
+  margin: 0;
+  padding: 18px 0 14px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 0;
+}
+.empty p {
+  width: 100%;
+  margin: 0;
+  font-size: 17px;
+}
+
+/* ---- Picks tray ---------------------------------------------------------- */
+.tray {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  animation: trayIn 0.22s ease-out;
+}
+@keyframes trayIn {
+  from {
+    transform: translateY(100%);
+  }
+}
+.trayRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.thumbs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+.thumbs li {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  margin-left: -10px;
+}
+.thumbs li:first-child {
+  margin-left: 0;
+}
+.thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+.thumbs span {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--sticker);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.sum {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  font-size: 14px;
+}
+.sum span {
+  color: rgba(255, 255, 255, 0.75);
+  font-variant-numeric: tabular-nums;
+}
+.review {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 12px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+.review:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.send {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--color-ok);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.send:hover {
+  filter: brightness(1.1);
+}
+
+/* ---- Small screens ------------------------------------------------------- */
+@media (max-width: 760px) {
+  .barRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .tools {
+    margin-left: 0;
+  }
+  .find {
+    flex: 1;
+  }
+  .find input {
+    width: 100%;
+  }
+  .thumbs li:nth-child(n + 4) {
+    display: none;
+  }
+  .review {
+    padding: 0 6px;
+  }
+  .send {
+    padding: 0 16px;
+  }
+}
+@media (max-width: 480px) {
+  .trayRow {
+    gap: 10px;
+  }
+  .thumbs {
+    display: none;
+  }
+  .sum {
+    flex-direction: row;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .send {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+    flex: none;
+  }
+}
+@media (max-width: 360px) {
+  .sum span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray {
+    animation: none;
+  }
+}

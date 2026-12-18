@@ -1,0 +1,43 @@
+/* ===== Old ("classic") design: global look =====
+   The new pegboard design owns globals.css. When Shop settings → Website
+   design is set to the old design, the layout puts data-design="classic" on
+   <html> and these rules bring back the original tokens, fonts and body.
+   Values are exactly what globals.css held before the pegboard redesign. */
+
+html[data-design="classic"] {
+  --color-bg: #fafaf7;
+  --color-surface: #ffffff;
+  --color-ink: #0e0e0c;
+  --color-ink-2: #45433e;
+  --color-ink-3: #6e6b64;
+  --color-line: #e7e4dc;
+  --color-line-2: #f0ede5;
+  --color-accent: #c8400d;
+  --color-accent-2: #1a5cff;
+  --color-accent-soft: #fff1ea;
+  --color-ok: #198152;
+  --color-fill: #0e0e0c;
+  --color-stage: #f4f1ea;
+
+  --radius-card: 14px;
+  --radius-bento: 22px;
+
+  --font-sans: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-display-alt: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html[data-design="classic"] body {
+  background: var(--color-bg);
+}
+
+html[data-design="classic"] .btn.accent {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+html[data-design="classic"] .icon-btn:hover {
+  background: var(--color-accent-soft);
+  border-color: #f7d3bf;
+}

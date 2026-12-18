@@ -2,19 +2,19 @@
 
 /* ===== Wireless India design tokens (ported from design/project/assets/shared.css) ===== */
 @theme {
-  --color-bg: #fafaf7;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-ink: #0e0e0c;
-  --color-ink-2: #45433e;
+  --color-ink: #14161a;
+  --color-ink-2: #3f444b;
   /* Muted text. Darkened from #8a8780 to clear WCAG AA (4.5:1) on bg/surface. */
-  --color-ink-3: #6e6b64;
-  --color-line: #e7e4dc;
-  --color-line-2: #f0ede5;
+  --color-ink-3: #5d636b;
+  --color-line: #dde1e5;
+  --color-line-2: #eef0f2;
   /* Brand orange, darkened from #ff5b1f so it clears AA (4.5:1) vs white both
      as text on light surfaces and as white text on accent fills. */
-  --color-accent: #c8400d;
+  --color-accent: #14161a;
   --color-accent-2: #1a5cff;
-  --color-accent-soft: #fff1ea;
+  --color-accent-soft: #fff6cc;
   /* Darkened from #1f8a5b (4.33) so white text on it clears AA. */
   --color-ok: #198152;
 
@@ -22,11 +22,21 @@
      --color-fill  : brand-dark fill (footer, primary pills, dark hero/CTA blocks)
      --color-stage : light backdrop behind product photos (they use mix-blend: multiply,
                      which only works over a light surface) */
-  --color-fill: #0e0e0c;
-  --color-stage: #f4f1ea;
+  --color-fill: #14161a;
+  --color-stage: #ffffff;
 
-  --radius-card: 14px;
-  --radius-bento: 22px;
+  /* Pegboard look: cool grey board, white tiles, yellow price stickers,
+     green for anything already in the cart. */
+  --color-board: #e6e9ec;
+  --color-board-hole: rgba(20, 22, 26, 0.09);
+  --color-sticker: #ffd43b;
+  --color-picked: #0f7a4a;
+
+  --radius-tile: 6px;
+  --shadow-tile: 0 1px 0 rgba(20, 22, 26, 0.08);
+
+  --radius-card: 8px;
+  --radius-bento: 10px;
 
   --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.04), 0 8px 20px -12px rgba(0, 0, 0, 0.08);
   --shadow-hover: 0 1px 0 rgba(0, 0, 0, 0.04), 0 24px 50px -24px rgba(0, 0, 0, 0.18);
@@ -35,9 +45,11 @@
 /* Fonts come from next/font (variables set on <html>); inline so utilities resolve them */
 @theme inline {
   --font-sans: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: var(--font-instrument-serif), Georgia, serif;
-  --font-display-alt: var(--font-fraunces), Georgia, serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* One family across the site. The display/mono names stay as aliases so
+     older rules keep resolving; they all point at Inter Tight now. */
+  --font-display: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display-alt: var(--font-display);
+  --font-mono: var(--font-display);
 }
 
 @layer base {
@@ -47,7 +59,9 @@
     padding: 0;
   }
   body {
-    background: var(--color-bg);
+    background-color: var(--color-board);
+    background-image: radial-gradient(var(--color-board-hole) 1.6px, transparent 1.8px);
+    background-size: 22px 22px;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -175,7 +189,8 @@
   gap: 8px;
 }
 .btn.accent {
-  background: var(--color-accent);
+  background: var(--color-sticker);
+  color: var(--color-ink);
 }
 .btn.ghost {
   background: transparent;
@@ -202,8 +217,7 @@
   position: relative;
 }
 .icon-btn:hover {
-  background: var(--color-accent-soft);
-  border-color: #f7d3bf;
+  border-color: var(--color-ink);
 }
 .icon-btn .num {
   position: absolute;
@@ -251,4 +265,49 @@
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* Yellow shop price sticker, slightly askew as if pressed on by hand.
+   Used on product tiles, the product page and the cart. */
+.sticker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--color-sticker);
+  color: var(--color-ink);
+  padding: 5px 9px 6px;
+  border-radius: 3px;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  transform: rotate(-3deg);
+  box-shadow: 0 1px 2px rgba(20, 22, 26, 0.18);
+  white-space: nowrap;
+}
+.sticker s {
+  font-size: 0.7em;
+  font-weight: 600;
+  opacity: 0.6;
+}
+.sticker.lg {
+  font-size: 30px;
+  padding: 8px 14px 9px;
+  transform: rotate(-2deg);
+}
+
+/* White panel hung on the board, for page heads and content blocks. */
+.panel {
+  background: var(--color-surface);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-tile);
+}
+
+@media (max-width: 760px) {
+  .sticker {
+    font-size: 15px;
+  }
+  .sticker.lg {
+    font-size: 24px;
+  }
 }

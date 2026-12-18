@@ -1,69 +1,64 @@
+/* Category tile: same white-on-pegboard tile as products, photo first. */
 .cat {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-bento);
-  padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-height: 180px;
-  position: relative;
+  background: var(--color-surface);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-tile);
   overflow: hidden;
-  transition: background 0.2s ease, border-color 0.2s ease;
 }
-.cat:hover {
-  background: var(--color-accent-soft);
-  border-color: #f7d3bf;
+.img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #fff;
+  border-bottom: 1px solid var(--color-line-2);
 }
-.count {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-ink-3);
+.img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 12%;
+  transition: transform 0.25s ease;
+}
+@media (hover: hover) {
+  .cat:hover .img img {
+    transform: scale(1.04);
+  }
+  .cat:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px 14px;
 }
 .name {
-  font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 1.05;
-  font-weight: 400;
-  position: relative;
-  z-index: 1;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 .blurb {
   color: var(--color-ink-3);
   font-size: 13px;
-  max-width: 90%;
-  position: relative;
-  z-index: 1;
+  line-height: 1.4;
 }
-.img {
-  position: absolute;
-  right: -10px;
-  bottom: -10px;
-  width: 130px;
-  height: 130px;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  border-radius: 18px;
-  background: var(--color-stage);
-  opacity: 0.95;
+.count {
+  margin-top: 4px;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--color-sticker);
+  padding: 3px 8px;
+  border-radius: 3px;
 }
-.img img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-.arrow {
-  margin-top: auto;
-  align-self: flex-end;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-fill);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  position: relative;
-  z-index: 1;
+@media (prefers-reduced-motion: reduce) {
+  .img img {
+    transition: none;
+  }
 }

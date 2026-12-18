@@ -15,6 +15,7 @@ import type {
 // ---------------------------------------------------------------------------
 
 export const shopSettings: ShopSettings = {
+  siteDesign: "pegboard",
   name: "Wireless India",
   tagline: "Components, audio & accessories — under one roof.",
   phone: "+91 98658 11796",

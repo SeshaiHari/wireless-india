@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatINR } from "@/lib/price";
+import { accentFor, buildFlyerPrompt, productTitle } from "@/lib/flyer/prompt";
 import { Icon } from "@/components/Icon";
 import { saveProduct, setProductVisible } from "./actions";
 import styles from "./manage.module.css";
@@ -21,6 +22,13 @@ export interface ManageProduct {
   specs: string;
   description: string;
   image: string;
+  /** Full-size photo URL, for attaching in ChatGPT. */
+  photo: string;
+  brandName: string;
+  categoryName: string;
+  sku: string;
+  specTable: { label: string; value: string }[];
+  highlights: string[];
 }
 
 type Option = { id: number; name: string };
@@ -42,6 +50,7 @@ export function ManageApp({
   const [filter, setFilter] = useState<Filter>("all");
   const [cat, setCat] = useState<number | "all">("all");
   const [editing, setEditing] = useState<ManageProduct | "new" | null>(null);
+  const [flyerFor, setFlyerFor] = useState<ManageProduct | null>(null);
   const [toast, setToast] = useState("");
   const [, startTransition] = useTransition();
 
@@ -156,6 +165,15 @@ export function ManageApp({
         <ul className={styles.grid}>
           {shown.map((p) => (
             <li key={p.id} className={styles.tile} data-hidden={!p.visible || undefined}>
+              <button
+                type="button"
+                className={styles.flyerFab}
+                onClick={() => setFlyerFor(p)}
+                aria-label={`Flyer prompt for ${p.name}`}
+                title="Make a flyer"
+              >
+                <FlyerIcon />
+              </button>
               <button type="button" className={styles.photo} onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>
                 {p.image ? <img src={p.image} alt="" loading="lazy" /> : <span className={styles.noPhoto}>No photo</span>}
                 {!p.visible && <span className={styles.state}>Hidden</span>}
@@ -202,12 +220,168 @@ export function ManageApp({
         />
       )}
 
+      {flyerFor && <FlyerDialog key={flyerFor.id} product={flyerFor} onClose={() => setFlyerFor(null)} />}
+
       {toast && (
         <div className={styles.toast} role="status">
           {toast}
         </div>
       )}
     </>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />
+    </svg>
+  );
+}
+
+/** Picture with a sparkle: "make a flyer image". */
+function FlyerIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8" />
+      <path d="m3 17 5-5 4 4 2-2 7 7" />
+      <path d="M18 2v6M15 5h6" />
+    </svg>
+  );
+}
+
+/** The /flyers steps for one product: copy the ChatGPT prompt, save the
+ *  photo, open ChatGPT. The finished flyer is uploaded in /admin. */
+function FlyerDialog({ product: p, onClose }: { product: ManageProduct; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [includePrice, setIncludePrice] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+
+  const accent = accentFor(p.categoryName);
+  const prompt = buildFlyerPrompt({
+    name: p.name,
+    brand: p.brandName,
+    category: p.categoryName,
+    sku: p.sku,
+    price: p.price,
+    wasPrice: p.wasPrice,
+    includePrice,
+    specs: p.specs.split(",").map((s) => s.trim()).filter(Boolean),
+    specTable: p.specTable,
+    highlights: p.highlights,
+    description: p.description,
+    notes,
+  });
+
+  const flash = (msg: string) => {
+    setStatus(msg);
+    setTimeout(() => setStatus(""), 3500);
+  };
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      flash("Prompt copied. Paste it in ChatGPT.");
+    } catch {
+      flash("Couldn't copy. Open “See the prompt” and copy it from there.");
+    }
+  }
+
+  async function savePhoto() {
+    const url = p.photo || p.image;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${p.slug}.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    } catch {
+      window.open(url, "_blank");
+    }
+  }
+
+  return (
+    <dialog ref={dialog} className={styles.dialog} onClose={onClose} aria-labelledby="flyer-title">
+      <div className={styles.editor}>
+        <div className={styles.editorHead}>
+          <h2 id="flyer-title">Flyer: {productTitle(p.brandName, p.name)}</h2>
+          <button type="button" className={styles.close} onClick={() => dialog.current?.close()} aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div className={styles.flyerBody}>
+          <div className={styles.flyerPhoto}>
+            {p.image || p.photo ? <img src={p.image || p.photo} alt="" /> : <span className={styles.noPhoto}>No photo</span>}
+            {(p.photo || p.image) && (
+              <button type="button" className={styles.photoDownload} onClick={savePhoto}>
+                <DownloadIcon /> Download
+              </button>
+            )}
+          </div>
+          {accent && (
+            <p className={styles.accent}>
+              <span style={{ background: accent.hex }} />
+              {accent.group} colour · {accent.colour}
+            </p>
+          )}
+          {p.price > 0 && (
+            <label className={styles.flyerCheck}>
+              <input type="checkbox" checked={includePrice} onChange={(e) => setIncludePrice(e.target.checked)} />
+              Show price on the flyer
+            </label>
+          )}
+          <label className={styles.field}>
+            <span>Extra notes (optional)</span>
+            <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. mention 1 year warranty" />
+          </label>
+          <div className={styles.flyerSteps}>
+            <div className={styles.flyerStep}>
+              <span className={styles.stepNo}>1</span>
+              <button type="button" className={styles.primary} onClick={copy}>
+                <CopyIcon /> Copy prompt
+              </button>
+            </div>
+            <div className={styles.flyerStep}>
+              <span className={styles.stepNo}>2</span>
+              <a className={styles.chatgpt} href="https://chatgpt.com/" target="_blank" rel="noreferrer">
+                Open ChatGPT <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+          {status && (
+            <p className={styles.flyerStatus} role="status">
+              {status}
+            </p>
+          )}
+          <p className={styles.small}>
+            In ChatGPT, open the Wireless India Flyers project, start a new chat, paste the prompt and attach the downloaded photo. Upload the finished
+            flyer in Full admin → product → Flyer image.
+          </p>
+          <details>
+            <summary className={styles.small}>See the prompt</summary>
+            <textarea readOnly className={styles.flyerPrompt} value={prompt} rows={12} />
+          </details>
+        </div>
+      </div>
+    </dialog>
   );
 }
 

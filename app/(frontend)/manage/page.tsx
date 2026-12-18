@@ -20,6 +20,12 @@ function thumb(m: number | Media | null | undefined): string {
   return m.sizes?.display?.url || m.url || "";
 }
 
+/** Full-size photo for ChatGPT (the "display" copy is a resized WebP). */
+function original(m: number | Media | null | undefined): string {
+  if (!m || typeof m === "number") return "";
+  return m.url || m.sizes?.display?.url || "";
+}
+
 export default async function ManagePage() {
   if (!payloadConfigured) {
     return (
@@ -66,6 +72,12 @@ export default async function ManagePage() {
     specs: (p.specs ?? []).join(", "),
     description: p.description ?? "",
     image: thumb(p.images?.[0]),
+    photo: original(p.images?.[0]),
+    brandName: typeof p.brand === "object" && p.brand ? p.brand.name : "",
+    categoryName: typeof p.category === "object" && p.category ? p.category.name : "",
+    sku: p.sku ?? "",
+    specTable: (p.specTable ?? []).map((r) => ({ label: r.label ?? "", value: r.value ?? "" })),
+    highlights: p.highlights ?? [],
   }));
 
   return (

@@ -244,6 +244,7 @@
   gap: 14px;
 }
 .tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
@@ -557,4 +558,140 @@
   .editorFoot .primary {
     flex: 1;
   }
+}
+
+/* ---- Flyer dialog --------------------------------------------------------- */
+.flyerBody {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  overflow-y: auto;
+}
+.flyerBody .primary,
+.flyerBody .secondary {
+  width: 100%;
+}
+.accent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.accent span {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.flyerCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.flyerStatus {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-picked, #0f7a4a);
+}
+.flyerPrompt {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.flyerFab {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-sticker, #ffd43b);
+  color: var(--color-ink);
+  box-shadow: 0 2px 6px rgba(20, 22, 26, 0.25);
+}
+.flyerFab:hover {
+  filter: brightness(0.95);
+}
+.flyerPhoto {
+  position: relative;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+.flyerPhoto img,
+.flyerPhoto .noPhoto {
+  display: block;
+  width: 100%;
+  height: min(60vw, 340px);
+  object-fit: contain;
+  padding: 12px;
+}
+.photoDownload {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  height: 34px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(20, 22, 26, 0.25);
+}
+.photoDownload svg {
+  width: 16px;
+  height: 16px;
+}
+.flyerSteps {
+  display: grid;
+  gap: 10px;
+}
+.flyerStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flyerStep > :last-child {
+  flex: 1;
+}
+.stepNo {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-line-2);
+  font-size: 14px;
+  font-weight: 750;
+}
+.chatgpt {
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #10a37f;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.chatgpt:hover {
+  filter: brightness(0.95);
 }

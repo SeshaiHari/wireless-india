@@ -45,8 +45,6 @@ export const getCategories = unstable_cache(
       sort: "order",
       limit: 0,
       depth: 1,
-      // Hidden categories (and, below, their products) never reach the site.
-      where: { visible: { not_equals: false } },
     });
     return docs.map((c, i) => ({
       id: c.slug,
@@ -82,8 +80,9 @@ export const getAllProducts = unstable_cache(
       depth: 1,
       sort: "createdAt",
     });
+    // Hidden products never reach the site.
     const isShown = (p: (typeof docs)[number]) =>
-      typeof p.category === "object" && p.category !== null && p.category.visible !== false;
+      p.visible !== false && typeof p.category === "object" && p.category !== null;
     return docs.filter(isShown).map((p) => ({
       id: p.slug,
       name: p.name,

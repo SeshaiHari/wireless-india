@@ -8,7 +8,7 @@ export const Products: CollectionConfig = {
   slug: "products",
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "category", "price", "inStock", "featured"],
+    defaultColumns: ["name", "category", "price", "inStock", "visible"],
     group: "Catalog",
     listSearchableFields: ["name", "slug", "sku"],
   },
@@ -16,6 +16,16 @@ export const Products: CollectionConfig = {
   hooks: catalogHooks,
   fields: [
     { name: "name", type: "text", required: true },
+    {
+      name: "visible",
+      label: "Visible on site",
+      type: "checkbox",
+      defaultValue: true,
+      admin: {
+        position: "sidebar",
+        description: "Untick to hide this product from the site. Nothing is deleted.",
+      },
+    },
     slugField(),
     {
       type: "row",

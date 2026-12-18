@@ -26,8 +26,8 @@ export async function getShopSettings(): Promise<ShopSettings> {
   return seed.shopSettings;
 }
 
-/** Visible categories, each with the real number of products shown on the
- *  site. Products in hidden categories are already left out upstream. */
+/** Categories with at least one product shown on the site, each with that
+ *  count. Hiding every product in a category hides the category too. */
 export async function getCategories(): Promise<Category[]> {
   const [base, products] = await Promise.all([
     payloadConfigured
@@ -39,7 +39,9 @@ export async function getCategories(): Promise<Category[]> {
   for (const p of products) {
     counts.set(p.categoryId, (counts.get(p.categoryId) ?? 0) + 1);
   }
-  return base.map((c) => ({ ...c, productCount: counts.get(c.id) ?? 0 }));
+  return base
+    .map((c) => ({ ...c, productCount: counts.get(c.id) ?? 0 }))
+    .filter((c) => c.productCount > 0);
 }
 
 export async function getCategory(slug: string): Promise<Category | null> {
@@ -99,8 +101,8 @@ export async function getRelatedProducts(
 // When fewer than two categories are visible on the site, category browsing
 // (the "All categories" page, category menus, filters) looks empty. Pages use
 // these helpers to switch to a focused layout: the home page lists the
-// products directly and category navigation is hidden. Turning a second
-// category's "Visible on site" toggle back on restores the normal layout.
+// products directly and category navigation is hidden. Showing a product
+// from a second category restores the normal layout.
 // ---------------------------------------------------------------------------
 
 /** True when the shop has fewer than two visible categories. */

@@ -4,23 +4,21 @@ import { slugField } from "../slug";
 
 export const Categories: CollectionConfig = {
   slug: "categories",
-  admin: { useAsTitle: "name", defaultColumns: ["name", "slug", "visible", "order"], group: "Catalog" },
+  admin: { useAsTitle: "name", defaultColumns: ["name", "slug", "order"], group: "Catalog" },
   access: { read: () => true },
   defaultSort: "order",
   hooks: catalogHooks,
   fields: [
     { name: "name", type: "text", required: true },
+    slugField(),
     {
       name: "visible",
-      label: "Visible on site",
       type: "checkbox",
       defaultValue: true,
-      admin: {
-        position: "sidebar",
-        description: "Untick to hide this category and every product in it from the site. Nothing is deleted.",
-      },
+      // No longer used: visibility is set per product. Kept (hidden) so the
+      // database column stays for older deploys that still read it.
+      admin: { hidden: true },
     },
-    slugField(),
     { name: "blurb", type: "text" },
     {
       name: "claimedCount",

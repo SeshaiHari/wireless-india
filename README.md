@@ -192,3 +192,13 @@ ready-made prompt (product, category colour, specs to verify, price), download
 the product photo, then upload the finished flyer to **Flyer image** and share
 it to WhatsApp from a phone. Setup and the rules to paste:
 [docs/chatgpt-flyer-project.md](docs/chatgpt-flyer-project.md).
+
+Staff without an admin login can use **/flyers** (unlisted, no login,
+read-only): pick a category and product, copy the prompt, save the photo and
+open ChatGPT.
+
+## Hiding products
+
+Each product has **Visible on site** (admin sidebar, or Hide / Show on the
+phone-friendly **/manage** page, which uses the admin login). A category with no
+shown products drops off the site by itself.

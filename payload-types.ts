@@ -135,6 +135,10 @@ export interface Product {
   id: number;
   name: string;
   /**
+   * Untick to hide this product from the site. Nothing is deleted.
+   */
+  visible?: boolean | null;
+  /**
    * Used in the page URL. Leave blank to generate from the name.
    */
   slug: string;
@@ -228,13 +232,10 @@ export interface Category {
   id: number;
   name: string;
   /**
-   * Untick to hide this category and every product in it from the site. Nothing is deleted.
-   */
-  visible?: boolean | null;
-  /**
    * Used in the page URL. Leave blank to generate from the name.
    */
   slug: string;
+  visible?: boolean | null;
   blurb?: string | null;
   claimedCount?: number | null;
   heroImage?: (number | null) | Media;
@@ -361,6 +362,7 @@ export interface PayloadMigration {
  */
 export interface ProductsSelect<T extends boolean = true> {
   name?: T;
+  visible?: T;
   slug?: T;
   brand?: T;
   category?: T;
@@ -392,8 +394,8 @@ export interface ProductsSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
-  visible?: T;
   slug?: T;
+  visible?: T;
   blurb?: T;
   claimedCount?: T;
   heroImage?: T;
